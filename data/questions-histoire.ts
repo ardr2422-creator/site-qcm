@@ -15,6 +15,13 @@
  *   4. Claude Monet a vécu à Argenteuil de 1871 à 1878.
  *   5. Monet habitait au 21, boulevard Saint-Denis (1874-1878), aujourd'hui
  *      boulevard Karl-Marx (documents patrimoine de la ville).
+ *   6. Karl Marx rendait visite à sa fille Jenny Longuet, installée en 1881
+ *      au 11, boulevard Thiers ; elle est morte à Argenteuil en 1883.
+ *   7. Édouard Manet, « Argenteuil » (1874), musée des Beaux-Arts de Tournai.
+ *   8. Georges Braque est né à Argenteuil le 13 mai 1882 (Britannica, Larousse).
+ *   9. Sainte Tunique, offerte selon la tradition par Charlemagne vers 800,
+ *      conservée à la basilique Saint-Denys.
+ *  10. Le chemin de fer arrive à Argenteuil le 28 avril 1851.
  * ─────────────────────────────────────────────────────────────────────────
  */
 
@@ -84,6 +91,66 @@ export const questions: QuizQuestion[] = [
     ],
     anecdote:
       "C'est dans le jardin de cette maison que Monet a peint plusieurs toiles célèbres de sa famille, sa femme Camille et son fils Jean.",
+  },
+  {
+    id: 6,
+    text: "Auteur du « Capital », ce penseur allemand venait rendre visite à sa fille Jenny, installée à Argenteuil en 1881. Qui est-il ?",
+    options: [
+      { id: "karl-marx", label: "Karl Marx", correct: true },
+      { id: "friedrich-engels", label: "Friedrich Engels" },
+      { id: "friedrich-nietzsche", label: "Friedrich Nietzsche" },
+      { id: "heinrich-heine", label: "Heinrich Heine" },
+    ],
+    anecdote:
+      "Jenny Longuet, la fille de Karl Marx, habitait boulevard Thiers avec son mari et ses enfants. Elle est morte à Argenteuil en 1883.",
+  },
+  {
+    id: 7,
+    text: "Pendant l'été 1874, ce peintre rejoint son ami Monet et peint un grand tableau intitulé tout simplement « Argenteuil ». Qui est-il ?",
+    options: [
+      { id: "edouard-manet", label: "Édouard Manet", correct: true },
+      { id: "paul-cezanne", label: "Paul Cézanne" },
+      { id: "edgar-degas", label: "Edgar Degas" },
+      { id: "camille-pissarro", label: "Camille Pissarro" },
+    ],
+    anecdote:
+      "Le tableau « Argenteuil » de Manet, qui montre un couple au bord de la Seine, est aujourd'hui exposé au musée des Beaux-Arts de Tournai, en Belgique.",
+  },
+  {
+    id: 8,
+    text: "Je suis né à Argenteuil en 1882. Peintre, j'ai inventé le cubisme avec Pablo Picasso. Qui suis-je ?",
+    options: [
+      { id: "georges-braque", label: "Georges Braque", correct: true },
+      { id: "henri-matisse", label: "Henri Matisse" },
+      { id: "fernand-leger", label: "Fernand Léger" },
+      { id: "raoul-dufy", label: "Raoul Dufy" },
+    ],
+    anecdote:
+      "Georges Braque est né à Argenteuil le 13 mai 1882. Sa famille est ensuite partie vivre au Havre, où il a passé son enfance.",
+  },
+  {
+    id: 9,
+    text: "Selon la tradition, l'empereur Charlemagne m'aurait offerte à l'abbaye d'Argenteuil vers l'an 800. Aujourd'hui encore, des pèlerins viennent du monde entier pour me voir. Que suis-je ?",
+    options: [
+      { id: "sainte-tunique", label: "La Sainte Tunique", correct: true },
+      { id: "sainte-couronne", label: "La Sainte Couronne" },
+      { id: "saint-suaire", label: "Le Saint Suaire" },
+      { id: "saint-calice", label: "Le Saint Calice" },
+    ],
+    anecdote:
+      "La Sainte Tunique est conservée à la basilique Saint-Denys. Lors de son ostension de 2016, plus de 200 000 pèlerins sont venus la voir.",
+  },
+  {
+    id: 10,
+    text: "En quelle année le chemin de fer est-il arrivé à Argenteuil, mettant la ville à quelques minutes de Paris ?",
+    options: [
+      { id: "annee-1851", label: "En 1851", correct: true },
+      { id: "annee-1789", label: "En 1789" },
+      { id: "annee-1900", label: "En 1900" },
+      { id: "annee-1937", label: "En 1937" },
+    ],
+    anecdote:
+      "La ligne a été ouverte le 28 avril 1851. Le train a fait d'Argenteuil un lieu de promenade très prisé des Parisiens… et des peintres impressionnistes.",
   },
 ];
 

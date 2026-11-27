@@ -114,7 +114,7 @@ export function LiveJoin({ code }: { code: string }) {
             {typo(status.title)}
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-nuit-700">
-            {quiz.questions.length === 5 ? "Cinq" : quiz.questions.length} {quiz.questionWord}s, et votre score s’affiche sur l’écran de
+            {quiz.questions.length === 5 ? "Cinq" : quiz.questions.length === 10 ? "Dix" : quiz.questions.length} {quiz.questionWord}s, et votre score s’affiche sur l’écran de
             l’organisatrice. À égalité, le plus rapide l’emporte !
           </p>
 

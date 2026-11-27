@@ -71,12 +71,12 @@ export const quizzes: Record<QuizId, Quiz> = {
     eyebrow: "Quiz Histoire d'Argenteuil",
     tagline: "Remontez le temps dans notre ville",
     intro:
-      "Cinq questions sur les femmes et les hommes qui ont marqué Argenteuil et donné leur nom à nos rues. Connaissez-vous vraiment l'histoire de votre ville ?",
-    mention: "Participation anonyme • 2 minutes",
+      "Dix questions sur les rues, les personnages et les grandes dates d'Argenteuil. Connaissez-vous vraiment l'histoire de votre ville ?",
+    mention: "Participation anonyme • 4 minutes",
     closing:
       "Derrière chaque nom de rue se cache un morceau d'histoire d'Argenteuil… Merci d'avoir joué et bonne balade !",
     description:
-      "Cinq questions sur l'histoire d'Argenteuil. Participation anonyme, 2 minutes.",
+      "Dix questions sur l'histoire d'Argenteuil. Participation anonyme, 4 minutes.",
     perfect: "Un sans-faute : l'histoire d'Argenteuil n'a plus de secret pour vous.",
     questions: histoireQuestions,
   },
