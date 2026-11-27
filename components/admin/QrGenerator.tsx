@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { defaultSources } from "@/data/site";
 import { buildPlayUrl } from "@/lib/site-url";
+import { QUIZ_IDS, getQuiz, quizzes, type QuizId } from "@/data/quizzes";
 import { cleanSource } from "@/lib/validation";
 
 type Props = {
@@ -36,6 +37,8 @@ function download(href: string, filename: string): void {
 }
 
 export function QrGenerator({ siteUrl }: Props) {
+  const [quizId, setQuizId] = useState<QuizId>("devinettes");
+  const quiz = getQuiz(quizId);
   const [choice, setChoice] = useState<string>(defaultSources[0].id);
   const [custom, setCustom] = useState("");
   const [svg, setSvg] = useState<string | null>(null);
@@ -44,8 +47,8 @@ export function QrGenerator({ siteUrl }: Props) {
 
   const source =
     choice === NONE ? null : choice === CUSTOM ? cleanSource(custom) : choice;
-  const url = useMemo(() => buildPlayUrl(siteUrl, source), [siteUrl, source]);
-  const fileBase = `qr-royaume-des-glaces${source ? `-${source}` : ""}`;
+  const url = useMemo(() => buildPlayUrl(siteUrl, source, quiz.path), [siteUrl, source, quiz.path]);
+  const fileBase = `qr-${quiz.id === "histoire" ? "histoire-argenteuil" : "royaume-des-glaces"}${source ? `-${source}` : ""}`;
 
   useEffect(() => {
     let cancelled = false;
@@ -105,7 +108,7 @@ export function QrGenerator({ siteUrl }: Props) {
   };
 
   const printQuery = (format: string) =>
-    `/admin/qrcode/imprimer?format=${format}${source ? `&src=${encodeURIComponent(source)}` : ""}`;
+    `/admin/qrcode/imprimer?format=${format}${quiz.path ? `&quiz=${quiz.id}` : ""}${source ? `&src=${encodeURIComponent(source)}` : ""}`;
 
   const options = [
     ...defaultSources.map((item) => ({ value: item.id as string, label: item.label })),
@@ -117,6 +120,36 @@ export function QrGenerator({ siteUrl }: Props) {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
       {/* Réglages */}
       <div className="flex flex-col gap-6">
+        <section className="rounded-2xl border border-givre-300 bg-white p-5 sm:p-6">
+          <fieldset>
+            <legend className="text-base font-semibold text-nuit-900">
+              Vers quel quiz ?
+            </legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {QUIZ_IDS.map((id) => (
+                <label
+                  key={id}
+                  className={`cursor-pointer rounded-full border-2 px-4 py-2 text-[0.9375rem] font-semibold transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ciel-500 ${
+                    quizId === id
+                      ? "border-bleu-700 bg-bleu-700 text-white"
+                      : "border-nuit-500 bg-white text-nuit-800 hover:border-bleu-700"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="quiz"
+                    value={id}
+                    checked={quizId === id}
+                    onChange={() => setQuizId(id)}
+                    className="sr-only"
+                  />
+                  {quizzes[id].name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+
         <section className="rounded-2xl border border-givre-300 bg-white p-5 sm:p-6">
           <fieldset>
             <legend className="text-base font-semibold text-nuit-900">

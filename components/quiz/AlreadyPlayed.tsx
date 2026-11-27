@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { getQuiz, quizHref, type QuizId } from "@/data/quizzes";
 import {
   type DoneRecord,
   type LocalGame,
@@ -11,22 +12,24 @@ import {
 } from "@/lib/client/game";
 
 type Props = {
+  quizId: QuizId;
   done: DoneRecord;
   /** Dernière partie connue sur cet appareil (pour reprendre prénom et quartier). */
   lastGame: LocalGame | null;
 };
 
 /** « Vous avez déjà participé, merci ! » — avec le score et le lien pour rejouer. */
-export function AlreadyPlayed({ done, lastGame }: Props) {
+export function AlreadyPlayed({ quizId, done, lastGame }: Props) {
+  const quiz = getQuiz(quizId);
   const router = useRouter();
 
   const replay = () => {
     // La partie est marquée « rejouée » automatiquement (voir startGame).
-    startGame({
+    startGame(quiz, {
       firstName: lastGame?.firstName ?? null,
       district: lastGame?.district ?? null,
     });
-    router.push("/jeu");
+    router.push(quizHref(quiz, "/jeu"));
   };
 
   return (
@@ -44,7 +47,7 @@ export function AlreadyPlayed({ done, lastGame }: Props) {
       </div>
 
       {lastGame && isGameComplete(lastGame) ? (
-        <ButtonLink href="/resultat" variant="secondary" className="w-full sm:w-auto">
+        <ButtonLink href={quizHref(quiz, "/resultat")} variant="secondary" className="w-full sm:w-auto">
           Revoir mon résultat
         </ButtonLink>
       ) : null}

@@ -10,7 +10,7 @@
  */
 
 import { districts, DISTRICT_OTHER } from "../data/districts.ts";
-import { getCorrectOption, questions } from "../data/questions.ts";
+import { getCorrectOption, quizzes, type QuizId } from "../data/quizzes.ts";
 import { countRows, describeTarget, getScriptClient } from "./_client.ts";
 
 /* ─────────────────────────── Hasard reproductible ─────────────────────── */
@@ -148,6 +148,7 @@ const SLOTS: Slot[] = [
 
 type SessionRow = {
   id: string;
+  quiz: QuizId;
   created_at: string;
   completed_at: string | null;
   first_name: string | null;
@@ -195,7 +196,10 @@ function takeComment(rating: number | null): string {
   return pool.splice(Math.floor(random() * pool.length), 1)[0];
 }
 
-function generate(count: number, replays: number) {
+function generate(count: number, replays: number, quizId: QuizId) {
+  const { questions } = quizzes[quizId];
+  // Réglages fins (réussite, mauvaises réponses fréquentes) : premier quiz uniquement.
+  const tuned = quizId === "devinettes";
   const sessions: SessionRow[] = [];
   const answers: AnswerRow[] = [];
   const feedback: FeedbackRow[] = [];
@@ -222,7 +226,7 @@ function generate(count: number, replays: number) {
     questions.slice(0, answeredCount).forEach((question) => {
       const probability = Math.min(
         0.98,
-        Math.max(0.08, (BASE_SUCCESS[question.id] ?? 0.65) + skill * 0.2),
+        Math.max(0.08, ((tuned ? BASE_SUCCESS[question.id] : undefined) ?? 0.6) + skill * 0.2),
       );
       const correct = getCorrectOption(question);
       const isCorrect = chance(probability);
@@ -231,7 +235,7 @@ function generate(count: number, replays: number) {
         ? correct.id
         : weighted(
             wrongOptions.map(
-              (o) => [o.id, WRONG_WEIGHTS[question.id]?.[o.id] ?? 1] as const,
+              (o) => [o.id, (tuned ? WRONG_WEIGHTS[question.id]?.[o.id] : undefined) ?? 1] as const,
             ),
           );
 
@@ -250,6 +254,7 @@ function generate(count: number, replays: number) {
 
     sessions.push({
       id,
+      quiz: quizId,
       created_at: new Date(createdAt).toISOString(),
       completed_at: completed ? new Date(clock + 800).toISOString() : null,
       first_name: chance(0.55) ? pick(FIRST_NAMES) : null,
@@ -327,7 +332,13 @@ async function main(): Promise<void> {
   }
 
   const replays = Math.max(2, Math.round(count * 0.075));
-  const { sessions, answers, feedback } = generate(count, replays);
+  const first = generate(count, replays, "devinettes");
+  // Quiz Histoire : environ moitié moins de participants.
+  const historyCount = Math.max(5, Math.round(count / 2));
+  const second = generate(historyCount, Math.max(1, Math.round(replays / 2)), "histoire");
+  const sessions = [...first.sessions, ...second.sessions];
+  const answers = [...first.answers, ...second.answers];
+  const feedback = [...first.feedback, ...second.feedback];
 
   await insertInBatches("sessions", sessions, supabase);
   await insertInBatches("answers", answers, supabase);
@@ -336,7 +347,7 @@ async function main(): Promise<void> {
   const completed = sessions.filter((s) => !s.replay && s.completed_at).length;
   console.log(
     `\n✓ Données de démonstration ajoutées :\n` +
-      `  • ${count} participations (dont ${completed} terminées)\n` +
+      `  • ${count} participations aux devinettes et ${historyCount} au quiz Histoire (dont ${completed} terminées)\n` +
       `  • ${replays} parties rejouées (exclues des statistiques principales)\n` +
       `  • ${answers.length} réponses\n` +
       `  • ${feedback.length} avis, dont ${feedback.filter((f) => f.comment).length} commentaires\n\n` +

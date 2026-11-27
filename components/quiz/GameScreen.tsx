@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { TOTAL_QUESTIONS, questions } from "@/data/questions";
+import { getQuiz, quizHref, type QuizId } from "@/data/quizzes";
 import {
   type Profile,
   answerQuestion,
@@ -37,10 +37,12 @@ function LoadingCard() {
   );
 }
 
-export function GameScreen() {
+export function GameScreen({ quizId }: { quizId: QuizId }) {
+  const quiz = getQuiz(quizId);
+  const total = quiz.questions.length;
   const router = useRouter();
-  const game = useGame();
-  const done = useDone();
+  const game = useGame(quiz.id);
+  const done = useDone(quiz.id);
   const [view, setView] = useState<View | null>(null);
   // Passe à vrai dès que le visiteur agit sur cette page (démarrage, « suivant »).
   const [interacted, setInteracted] = useState(false);
@@ -56,26 +58,27 @@ export function GameScreen() {
         ? { sessionId: game.sessionId, index: game.answers.length }
         : null;
 
-  if (game && current && current.index < TOTAL_QUESTIONS) {
-    const question = questions[current.index];
+  if (game && current && current.index < total) {
+    const question = quiz.questions[current.index];
 
     return (
       <QuestionView
         key={`${game.sessionId}-${question.id}`}
         question={question}
         index={current.index}
-        total={TOTAL_QUESTIONS}
+        total={total}
+        word={quiz.questionWord === "devinette" ? "Devinette" : "Question"}
         order={game.optionOrder[String(question.id)]}
         answer={game.answers[current.index] ?? null}
         focusOnMount={interacted}
         onAnswer={(optionId) => {
           setView({ sessionId: game.sessionId, index: current.index });
-          answerQuestion(question.id, optionId);
+          answerQuestion(quiz, question.id, optionId);
         }}
         onNext={() => {
           const nextIndex = current.index + 1;
-          if (nextIndex >= TOTAL_QUESTIONS) {
-            router.push("/resultat");
+          if (nextIndex >= total) {
+            router.push(quizHref(quiz, "/resultat"));
           } else {
             setInteracted(true);
             setView({ sessionId: game.sessionId, index: nextIndex });
@@ -89,7 +92,7 @@ export function GameScreen() {
   if (done) {
     return (
       <div className="carte my-auto animate-fade-up px-6 py-10 sm:px-10">
-        <AlreadyPlayed done={done} lastGame={game} />
+        <AlreadyPlayed quizId={quiz.id} done={done} lastGame={game} />
       </div>
     );
   }
@@ -98,7 +101,7 @@ export function GameScreen() {
     <ProfileStep
       onStart={(profile: Profile) => {
         setInteracted(true);
-        startGame(profile);
+        startGame(quiz, profile);
       }}
     />
   );

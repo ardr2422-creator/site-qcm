@@ -20,7 +20,13 @@ export function getSiteUrl(): string {
 }
 
 /** Adresse du jeu pour une source donnée : https://…/?src=table */
-export function buildPlayUrl(baseUrl: string, source: string | null): string {
-  const base = baseUrl.replace(/\/+$/, "");
-  return source ? `${base}/?src=${encodeURIComponent(source)}` : `${base}/`;
+export function buildPlayUrl(
+  baseUrl: string,
+  source: string | null,
+  /** Début de l'adresse du quiz : "" (devinettes) ou "/histoire". */
+  quizPath = "",
+): string {
+  const base = `${baseUrl.replace(/\/+$/, "")}${quizPath}`;
+  const page = quizPath ? base : `${base}/`;
+  return source ? `${page}?src=${encodeURIComponent(source)}` : page;
 }

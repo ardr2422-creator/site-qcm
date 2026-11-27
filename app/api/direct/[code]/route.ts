@@ -33,7 +33,7 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
       return NextResponse.json({ ok: false, error: "Partie introuvable." }, { status: 404, headers });
     }
     return NextResponse.json(
-      { ok: true, name: game.name, code: game.code, open: game.closed_at === null },
+      { ok: true, name: game.name, code: game.code, quiz: game.quiz, open: game.closed_at === null },
       { headers },
     );
   } catch (error) {

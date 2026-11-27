@@ -58,7 +58,7 @@ function successRows(questions: QuestionStats[]): BarListRow[] {
     .sort((a, b) => (b.correctRate ?? -1) - (a.correctRate ?? -1))
     .map((q) => ({
       key: String(q.id),
-      label: `Devinette ${q.number} · ${typo(q.correctLabel)}`,
+      label: `Question ${q.number} · ${typo(q.correctLabel)}`,
       value: q.correctRate ?? 0,
       display: q.correctRate === null ? "—" : formatPercent(q.correctRate),
       detail:
@@ -101,10 +101,10 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
   const successCard = (
     <ChartCard
       compact={print}
-      title="Taux de bonnes réponses par devinette"
+      title="Taux de bonnes réponses par question"
       subtitle="De la plus facile à la plus difficile"
       table={{
-        columns: ["Devinette", "Réponses", "Bonnes réponses", "Taux"],
+        columns: ["Question", "Réponses", "Bonnes réponses", "Taux"],
         rows: successRows(questions).map((row) => {
           const q = questions.find((item) => String(item.id) === row.key) as QuestionStats;
           return [row.label, q.answered, q.correct, row.display];
@@ -116,12 +116,12 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
         max={100}
         fixedWidth={full}
         dense={print}
-        ariaLabel="Taux de bonnes réponses par devinette"
+        ariaLabel="Taux de bonnes réponses par question"
       />
     </ChartCard>
   );
 
-  /* ── Répartition des réponses, devinette par devinette ── */
+  /* ── Répartition des réponses, question par question ── */
   const optionCards = questions.map((question, index) => {
     // À l'impression (deux colonnes), une dernière carte isolée prend toute la largeur.
     const alone = print && index === questions.length - 1 && questions.length % 2 === 1;
@@ -132,8 +132,8 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
         className={alone ? "col-span-2" : ""}
         title={
           print
-            ? `Devinette ${question.number}`
-            : `Devinette ${question.number} — répartition des réponses`
+            ? `Question ${question.number}`
+            : `Question ${question.number} — répartition des réponses`
         }
         subtitle={
           <>
@@ -161,7 +161,7 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
           max={100}
           fixedWidth={alone ? full : half}
           dense={print}
-          ariaLabel={`Répartition des réponses à la devinette ${question.number}`}
+          ariaLabel={`Répartition des réponses à la question ${question.number}`}
         />
       </ChartCard>
     );
@@ -213,7 +213,7 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
     <ChartCard
       compact={print}
       title="Entonnoir d’abandon"
-      subtitle="Combien de participants ont répondu à chaque devinette"
+      subtitle="Combien de participants ont répondu à chaque question"
       table={{
         columns: ["Étape", "Participants", "Part des parties démarrées"],
         rows: stats.funnel.map((step) => [step.label, step.count, formatPercent(step.share)]),
@@ -278,7 +278,7 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
     return (
       <div>
         {/* Page 1 — synthèse (à la suite des chiffres clés) */}
-        <SectionTitle compact hint="De la devinette la mieux connue à la moins connue.">
+        <SectionTitle compact hint="De la question la mieux connue à la moins connue.">
           Ce que les participants connaissent de leur ville
         </SectionTitle>
         {successCard}
@@ -292,9 +292,9 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
         <div className="break-before-page">
           <SectionTitle
             compact
-            hint="Pour chaque devinette, la part des participants ayant choisi chaque réponse (✓ = bonne réponse)."
+            hint="Pour chaque question, la part des participants ayant choisi chaque réponse (✓ = bonne réponse)."
           >
-            Les réponses, devinette par devinette
+            Les réponses, question par question
           </SectionTitle>
           <div className="grid grid-cols-2 gap-3">{optionCards}</div>
         </div>
@@ -319,7 +319,7 @@ export function DashboardCharts({ stats, print = false, printFooter }: Props) {
   return (
     <div>
       <div className="mb-3">
-        <h2 className="font-serif text-xl font-semibold text-nuit-900">Les devinettes</h2>
+        <h2 className="font-serif text-xl font-semibold text-nuit-900">Les questions</h2>
         <p className="mt-0.5 text-sm text-nuit-600">
           Ce que les participants connaissent — ou pas — de leur ville.
         </p>

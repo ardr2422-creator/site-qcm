@@ -18,6 +18,8 @@ export type FeedbackRecord = {
 /** Une partie, avec ses réponses et son éventuel avis. */
 export type SessionRecord = {
   id: string;
+  /** Quiz joué (« devinettes » ou « histoire »). */
+  quiz: string;
   created_at: string;
   completed_at: string | null;
   first_name: string | null;

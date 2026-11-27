@@ -1,8 +1,10 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────
- *  LES DEVINETTES DU JEU
+ *  QUIZ 1 — LES DEVINETTES (« Le Royaume des Glaces d'Argenteuil »)
  * ─────────────────────────────────────────────────────────────────────────
- *  C'est LE fichier à modifier pour changer le contenu du quiz.
+ *  C'est LE fichier à modifier pour changer le contenu du premier quiz.
+ *  (Le quiz « Histoire d'Argenteuil » est dans data/questions-histoire.ts,
+ *  les textes d'accueil des deux quiz dans data/quizzes.ts.)
  *
  *  Pour chaque devinette :
  *   - `id`        : numéro de la question (1, 2, 3…). Ne pas le changer une
@@ -107,14 +109,8 @@ export const questions: QuizQuestion[] = [
 
 /* ───────────────────────── Outils (ne pas modifier) ───────────────────── */
 
-export const TOTAL_QUESTIONS = questions.length;
-
-export function getQuestion(id: number): QuizQuestion | undefined {
-  return questions.find((q) => q.id === id);
-}
-
 export function getCorrectOption(question: QuizQuestion): QuizOption {
-  // La présence d'une (seule) bonne réponse est vérifiée ci-dessous.
+  // La présence d'une (seule) bonne réponse est vérifiée par assertQuestionsAreValid.
   return question.options.find((o) => o.correct) as QuizOption;
 }
 
@@ -125,47 +121,42 @@ export function getOption(
   return question.options.find((o) => o.id === optionId);
 }
 
-export function isCorrectAnswer(questionId: number, optionId: string): boolean {
-  const question = getQuestion(questionId);
-  if (!question) return false;
-  return getCorrectOption(question).id === optionId;
-}
-
 /**
  * Garde-fou : signale immédiatement (au démarrage et au build) une erreur de
- * saisie dans le tableau ci-dessus, plutôt qu'un bug discret pendant le jeu.
+ * saisie dans un fichier de questions, plutôt qu'un bug discret pendant le jeu.
  */
-function assertQuestionsAreValid(list: QuizQuestion[]): void {
+export function assertQuestionsAreValid(list: QuizQuestion[], file: string): void {
+  if (list.length === 0) throw new Error(`${file} : aucune question.`);
   const ids = new Set<number>();
   for (const q of list) {
     if (!Number.isInteger(q.id) || q.id < 1) {
-      throw new Error(`data/questions.ts : identifiant invalide (${q.id}).`);
+      throw new Error(`${file} : identifiant invalide (${q.id}).`);
     }
     if (ids.has(q.id)) {
-      throw new Error(`data/questions.ts : la question ${q.id} est en double.`);
+      throw new Error(`${file} : la question ${q.id} est en double.`);
     }
     ids.add(q.id);
 
     const correctCount = q.options.filter((o) => o.correct).length;
     if (correctCount !== 1) {
       throw new Error(
-        `data/questions.ts : la question ${q.id} doit avoir exactement une bonne réponse (${correctCount} trouvée(s)).`,
+        `${file} : la question ${q.id} doit avoir exactement une bonne réponse (${correctCount} trouvée(s)).`,
       );
     }
     const optionIds = new Set(q.options.map((o) => o.id));
     if (optionIds.size !== q.options.length) {
       throw new Error(
-        `data/questions.ts : la question ${q.id} a deux réponses avec le même identifiant.`,
+        `${file} : la question ${q.id} a deux réponses avec le même identifiant.`,
       );
     }
     for (const o of q.options) {
       if (!/^[a-z0-9-]{1,60}$/.test(o.id)) {
         throw new Error(
-          `data/questions.ts : identifiant de réponse invalide « ${o.id} » (question ${q.id}). Lettres minuscules, chiffres et tirets uniquement.`,
+          `${file} : identifiant de réponse invalide « ${o.id} » (question ${q.id}). Lettres minuscules, chiffres et tirets uniquement.`,
         );
       }
     }
   }
 }
 
-assertQuestionsAreValid(questions);
+assertQuestionsAreValid(questions, "data/questions.ts");

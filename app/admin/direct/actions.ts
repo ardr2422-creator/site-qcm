@@ -26,7 +26,7 @@ function readId(formData: FormData): string {
 
 export async function createLiveAction(formData: FormData): Promise<void> {
   await guard();
-  const game = await createLiveGame(formData.get("name"));
+  const game = await createLiveGame(formData.get("name"), formData.get("quiz"));
   revalidatePath("/admin/direct");
   redirect(`/admin/direct/${game.id}`);
 }

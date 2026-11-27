@@ -11,6 +11,7 @@ import {
   Snowflake,
   Sparkle,
 } from "@/components/illustrations/Winter";
+import { getQuiz, type Quiz } from "@/data/quizzes";
 import { site } from "@/data/site";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { buildPlayUrl, getSiteUrl } from "@/lib/site-url";
@@ -128,7 +129,7 @@ const TENT_FLAKES: Deco[] = [
 ];
 
 /** Affichette A5 portrait : 148 × 210 mm. */
-function PosterA5({ svg, displayUrl }: { svg: string; displayUrl: string }) {
+function PosterA5({ svg, displayUrl, quiz }: { svg: string; displayUrl: string; quiz: Quiz }) {
   return (
     <div className="relative flex h-[210mm] w-[148mm] flex-col items-center overflow-hidden bg-givre-50 text-center">
       <SnowScatter width={148} height={210} items={A5_FLAKES} />
@@ -138,10 +139,10 @@ function PosterA5({ svg, displayUrl }: { svg: string; displayUrl: string }) {
           <Logo priority title={typo(site.title)} className="w-[96mm]" />
         </h1>
         <p className="mt-[4mm] text-[9pt] font-semibold uppercase tracking-[0.18em] text-bleu-700">
-          {typo(site.eyebrow)}
+          {typo(quiz.eyebrow)}
         </p>
         <p className="mt-[1.5mm] text-balance font-serif text-[13pt] italic leading-snug text-ciel-600">
-          {typo(site.tagline)}
+          {typo(quiz.tagline)}
         </p>
 
         <div className="my-auto flex flex-col items-center py-[5mm]">
@@ -149,7 +150,7 @@ function PosterA5({ svg, displayUrl }: { svg: string; displayUrl: string }) {
           <p className="mt-[7mm] font-serif text-[24pt] font-semibold leading-none text-ciel-600">
             {typo(site.qrCallToAction)}
           </p>
-          <p className="mt-[3mm] text-[10.5pt] text-nuit-700">{typo(site.mention)}</p>
+          <p className="mt-[3mm] text-[10.5pt] text-nuit-700">{typo(quiz.mention)}</p>
         </div>
 
         <div className="flex w-full items-end justify-between">
@@ -166,7 +167,7 @@ function PosterA5({ svg, displayUrl }: { svg: string; displayUrl: string }) {
 }
 
 /** Une face du chevalet : 210 × 148,5 mm (demi-A4, en largeur). */
-function TentFace({ svg, displayUrl }: { svg: string; displayUrl: string }) {
+function TentFace({ svg, displayUrl, quiz }: { svg: string; displayUrl: string; quiz: Quiz }) {
   return (
     <div className="relative flex h-[148.5mm] w-[210mm] flex-col overflow-hidden bg-givre-50">
       <SnowScatter width={210} height={148.5} items={TENT_FLAKES} />
@@ -177,10 +178,10 @@ function TentFace({ svg, displayUrl }: { svg: string; displayUrl: string }) {
             <Logo priority title={typo(site.title)} className="w-[92mm]" />
           </h1>
           <p className="mt-[6mm] text-[9pt] font-semibold uppercase tracking-[0.18em] text-bleu-700">
-            {typo(site.eyebrow)}
+            {typo(quiz.eyebrow)}
           </p>
           <p className="mt-[1.5mm] text-balance font-serif text-[12.5pt] italic leading-snug text-ciel-600">
-            {typo(site.tagline)}
+            {typo(quiz.tagline)}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-center text-center">
@@ -188,7 +189,7 @@ function TentFace({ svg, displayUrl }: { svg: string; displayUrl: string }) {
           <p className="mt-[6mm] font-serif text-[20pt] font-semibold leading-none text-ciel-600">
             {typo(site.qrCallToAction)}
           </p>
-          <p className="mt-[2.5mm] text-[9.5pt] text-nuit-700">{typo(site.mention)}</p>
+          <p className="mt-[2.5mm] text-[9.5pt] text-nuit-700">{typo(quiz.mention)}</p>
           <p className="mt-[1mm] text-[7.5pt] text-nuit-600">{displayUrl}</p>
         </div>
       </div>
@@ -202,9 +203,10 @@ export default async function QrPrintPage({ searchParams }: Props) {
 
   const format: Format = first(params.format) === "chevalet" ? "chevalet" : "a5";
   const source = cleanSource(first(params.src));
+  const quiz = getQuiz(first(params.quiz));
   const baseUrl = getSiteUrl();
-  const playUrl = buildPlayUrl(baseUrl, source);
-  const displayUrl = baseUrl.replace(/^https?:\/\//, "");
+  const playUrl = buildPlayUrl(baseUrl, source, quiz.path);
+  const displayUrl = `${baseUrl.replace(/^https?:\/\//, "")}${quiz.path}`;
 
   const svg = await QRCode.toString(playUrl, {
     type: "svg",
@@ -214,7 +216,7 @@ export default async function QrPrintPage({ searchParams }: Props) {
   });
 
   const query = (target: Format) =>
-    `/admin/qrcode/imprimer?format=${target}${source ? `&src=${encodeURIComponent(source)}` : ""}`;
+    `/admin/qrcode/imprimer?format=${target}${quiz.path ? `&quiz=${quiz.id}` : ""}${source ? `&src=${encodeURIComponent(source)}` : ""}`;
 
   const tabClasses = (active: boolean) =>
     `rounded-full px-4 py-2 text-[0.9375rem] font-semibold transition-colors ${
@@ -268,14 +270,14 @@ export default async function QrPrintPage({ searchParams }: Props) {
       <main className="overflow-x-auto px-4 py-8 print:p-0">
         <div className="feuille mx-auto w-fit shadow-2xl print:shadow-none">
           {format === "a5" ? (
-            <PosterA5 svg={svg} displayUrl={displayUrl} />
+            <PosterA5 svg={svg} displayUrl={displayUrl} quiz={quiz} />
           ) : (
             <div className="relative h-[297mm] w-[210mm] overflow-hidden bg-givre-50">
               {/* Face arrière, tête en bas : elle se lit à l'endroit une fois la feuille pliée. */}
               <div className="rotate-180" aria-hidden="true">
-                <TentFace svg={svg} displayUrl={displayUrl} />
+                <TentFace svg={svg} displayUrl={displayUrl} quiz={quiz} />
               </div>
-              <TentFace svg={svg} displayUrl={displayUrl} />
+              <TentFace svg={svg} displayUrl={displayUrl} quiz={quiz} />
               <div
                 className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-nuit-400"
                 aria-hidden="true"

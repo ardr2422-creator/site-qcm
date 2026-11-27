@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { DashboardCharts } from "@/components/admin/DashboardCharts";
 import { FeedbackList } from "@/components/admin/FeedbackList";
 import { FiltersBar } from "@/components/admin/FiltersBar";
 import { StatTiles } from "@/components/admin/StatTiles";
+import { QUIZ_IDS, quizzes } from "@/data/quizzes";
 import { filtersToQuery, hasActiveFilters, parseFilters } from "@/lib/filters";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { loadDashboard, type DashboardData } from "@/lib/server/admin-data";
@@ -104,6 +106,25 @@ export default async function DashboardPage({ searchParams }: Props) {
           <p className="mt-1 text-nuit-700">
             Participation, connaissances et avis, en temps réel.
           </p>
+          <nav aria-label="Choix du quiz" className="mt-4 flex flex-wrap gap-2">
+            {QUIZ_IDS.map((id) => {
+              const active = id === filters.quiz;
+              return (
+                <Link
+                  key={id}
+                  href={`/admin${filtersToQuery({ ...filters, quiz: id })}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex h-11 items-center rounded-full px-5 text-[0.9375rem] font-semibold transition-colors ${
+                    active
+                      ? "bg-bleu-700 text-white"
+                      : "border border-givre-400 bg-white text-nuit-800 hover:border-bleu-700"
+                  }`}
+                >
+                  {quizzes[id].name}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href={`/api/admin/export/reponses${query}`} className={actionClasses} download>

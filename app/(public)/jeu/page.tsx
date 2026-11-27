@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function GamePage() {
-  return <GameScreen />;
+  return <GameScreen quizId="devinettes" />;
 }

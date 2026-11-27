@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ResultPage() {
-  return <ResultScreen />;
+  return <ResultScreen quizId="devinettes" />;
 }

@@ -11,28 +11,32 @@ import {
 } from "@/components/illustrations/Winter";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import {
-  TOTAL_QUESTIONS,
   getCorrectOption,
   getOption,
-  questions,
-} from "@/data/questions";
-import { scoreMessage, site } from "@/data/site";
+  getQuiz,
+  quizHref,
+  quizzes,
+  type QuizId,
+} from "@/data/quizzes";
+import { scoreMessage } from "@/data/site";
 import { gameScore, isGameComplete, startGame, useGame } from "@/lib/client/game";
 import { typo } from "@/lib/typo";
 
 import { FeedbackForm } from "./FeedbackForm";
 
-export function ResultScreen() {
+export function ResultScreen({ quizId }: { quizId: QuizId }) {
+  const quiz = getQuiz(quizId);
+  const { questions } = quiz;
   const router = useRouter();
-  const game = useGame();
+  const game = useGame(quiz.id);
 
   const ready = game !== undefined;
   const complete = game ? isGameComplete(game) : false;
 
   // Pas de partie terminée sur cet appareil : retour au jeu.
   useEffect(() => {
-    if (ready && !complete) router.replace("/jeu");
-  }, [ready, complete, router]);
+    if (ready && !complete) router.replace(quizHref(quiz, "/jeu"));
+  }, [ready, complete, router, quiz]);
 
   if (!game || !complete) {
     return (
@@ -45,11 +49,13 @@ export function ResultScreen() {
   }
 
   const score = gameScore(game);
-  const total = TOTAL_QUESTIONS;
+  const total = questions.length;
+  // L'autre quiz du site, proposé en fin de partie.
+  const other = Object.values(quizzes).find((q) => q.id !== quiz.id);
 
   const replay = () => {
-    startGame({ firstName: game.firstName, district: game.district });
-    router.push("/jeu");
+    startGame(quiz, { firstName: game.firstName, district: game.district });
+    router.push(quizHref(quiz, "/jeu"));
   };
 
   // Partie en direct : écran de fin court. Pas de récapitulatif des bonnes
@@ -115,7 +121,7 @@ export function ResultScreen() {
         </h1>
         <p className="mt-2 text-nuit-700">
           {score === total
-            ? "Un sans-faute : les trésors d’Argenteuil n’ont plus de secret pour vous."
+            ? typo(quiz.perfect)
             : `Vous avez trouvé ${score} ${score > 1 ? "bonnes réponses" : "bonne réponse"} sur ${total}.`}
         </p>
       </section>
@@ -146,7 +152,7 @@ export function ResultScreen() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[0.9375rem] leading-snug text-nuit-600">
-                    <span className="sr-only">Devinette {index + 1} : </span>
+                    <span className="sr-only">{quiz.questionWord === "devinette" ? "Devinette" : "Question"} {index + 1} : </span>
                     {typo(question.text)}
                   </p>
                   <p className="mt-1.5 text-lg font-semibold leading-snug text-nuit-900">
@@ -174,7 +180,7 @@ export function ResultScreen() {
           Votre avis
         </h2>
         <div className="mt-4">
-          <FeedbackForm alreadySent={game.feedbackSent} />
+          <FeedbackForm quizId={quiz.id} alreadySent={game.feedbackSent} />
         </div>
       </section>
 
@@ -182,7 +188,7 @@ export function ResultScreen() {
       <section className="rounded-3xl bg-givre-100/85 px-2 pb-3 pt-3 text-center">
         <FrostFrieze count={5} className="mx-auto w-full max-w-[12rem]" />
         <p className="mx-auto mt-5 max-w-md text-balance font-serif text-xl italic leading-relaxed text-nuit-800">
-          {typo(site.closing)}
+          {typo(quiz.closing)}
         </p>
         <div className="mt-5 flex items-end justify-center gap-5" aria-hidden="true">
           <Snowflake className="h-14 w-auto" />
@@ -193,7 +199,12 @@ export function ResultScreen() {
           <Button variant="quiet" size="md" onClick={replay}>
             Rejouer pour le plaisir
           </Button>
-          <ButtonLink href="/" variant="quiet" size="md">
+          {other ? (
+            <ButtonLink href={quizHref(other)} variant="secondary" size="md">
+              {other.id === "histoire" ? "Découvrir le quiz Histoire d’Argenteuil" : "Jouer aussi aux devinettes"}
+            </ButtonLink>
+          ) : null}
+          <ButtonLink href={quizHref(quiz)} variant="quiet" size="md">
             Retour à l’accueil
           </ButtonLink>
         </div>

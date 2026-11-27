@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { closeLiveAction, reopenLiveAction } from "@/app/admin/direct/actions";
 import { Logo } from "@/components/brand/Logo";
-import { TOTAL_QUESTIONS } from "@/data/questions";
+import { getQuiz } from "@/data/quizzes";
 import { formatDuration, type LivePlayer } from "@/lib/live";
 import type { LiveBoard as Board } from "@/lib/server/live";
 
@@ -39,10 +39,10 @@ function RankBadge({ rank }: { rank: number }) {
   );
 }
 
-function Progress({ answered }: { answered: number }) {
+function Progress({ answered, total }: { answered: number; total: number }) {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      {Array.from({ length: TOTAL_QUESTIONS }, (_, i) => (
+      {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
           className={`h-3 w-8 rounded-full ${i < answered ? "bg-bleu-600" : "bg-givre-300"}`}
@@ -68,6 +68,8 @@ function TrophyIcon() {
 
 export function LiveBoard({ initial, joinUrl, qrSvg }: Props) {
   const [board, setBoard] = useState<Board>(initial);
+  const quiz = getQuiz(board.game.quiz);
+  const total = quiz.questions.length;
   const [revealed, setRevealed] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -157,7 +159,7 @@ export function LiveBoard({ initial, joinUrl, qrSvg }: Props) {
       {/* En-tête */}
       <header className="mt-6 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="surtitre text-base">Partie en direct</p>
+          <p className="surtitre text-base">Partie en direct · {quiz.name}</p>
           <h1 className="mt-1 text-balance font-serif text-4xl font-semibold leading-tight text-nuit-900 lg:text-5xl">
             {game.name}
           </h1>
@@ -217,7 +219,7 @@ export function LiveBoard({ initial, joinUrl, qrSvg }: Props) {
               En attente des premiers participants…
             </p>
           ) : revealed ? (
-            <RevealedList players={players} winners={winners} />
+            <RevealedList total={total} players={players} winners={winners} />
           ) : (
             <ul className={`mt-5 grid gap-3 ${players.length > 6 ? "xl:grid-cols-2" : ""}`}>
               {players.map((player) => (
@@ -232,9 +234,9 @@ export function LiveBoard({ initial, joinUrl, qrSvg }: Props) {
                     </span>
                   ) : (
                     <div className="flex flex-col items-end gap-1">
-                      <Progress answered={player.answered} />
+                      <Progress total={total} answered={player.answered} />
                       <span className="text-sm text-nuit-600">
-                        {player.answered}/{TOTAL_QUESTIONS} devinettes
+                        {player.answered}/{total} {quiz.questionWord}s
                       </span>
                     </div>
                   )}
@@ -252,7 +254,15 @@ export function LiveBoard({ initial, joinUrl, qrSvg }: Props) {
   );
 }
 
-function RevealedList({ players, winners }: { players: LivePlayer[]; winners: LivePlayer[] }) {
+function RevealedList({
+  players,
+  winners,
+  total,
+}: {
+  players: LivePlayer[];
+  winners: LivePlayer[];
+  total: number;
+}) {
   const ranked = players.filter((p) => p.finished);
   const playing = players.filter((p) => !p.finished);
 
@@ -269,7 +279,7 @@ function RevealedList({ players, winners }: { players: LivePlayer[]; winners: Li
               {winners.map((w) => w.name).join(" & ")}
             </p>
             <p className="text-xl text-nuit-700">
-              {winners[0].score}/{TOTAL_QUESTIONS} en {formatDuration(winners[0].durationMs)}
+              {winners[0].score}/{total} en {formatDuration(winners[0].durationMs)}
             </p>
           </div>
         </div>
@@ -290,7 +300,7 @@ function RevealedList({ players, winners }: { players: LivePlayer[]; winners: Li
             <p className="min-w-0 flex-1 truncate text-2xl font-semibold text-nuit-900">{player.name}</p>
             <p className="font-serif text-3xl font-semibold text-ciel-600">
               {player.score}
-              <span className="text-xl text-nuit-500">/{TOTAL_QUESTIONS}</span>
+              <span className="text-xl text-nuit-500">/{total}</span>
             </p>
             <p className="w-32 text-right text-lg tabular-nums text-nuit-600">{formatDuration(player.durationMs)}</p>
           </li>
@@ -299,7 +309,7 @@ function RevealedList({ players, winners }: { players: LivePlayer[]; winners: Li
 
       {playing.length > 0 ? (
         <p className="mt-4 text-lg text-nuit-700">
-          Encore en jeu : {playing.map((p) => `${p.name} (${p.answered}/${TOTAL_QUESTIONS})`).join(", ")}
+          Encore en jeu : {playing.map((p) => `${p.name} (${p.answered}/${total})`).join(", ")}
         </p>
       ) : null}
     </div>

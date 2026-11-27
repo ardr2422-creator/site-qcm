@@ -37,7 +37,7 @@ export default function PrivacyPage() {
 
       <Section title="Ce que nous enregistrons">
         <ul className="list-disc space-y-2 pl-5 marker:text-ciel-500">
-          <li>vos réponses aux devinettes et votre score ;</li>
+          <li>vos réponses aux questions et votre score ;</li>
           <li>
             votre prénom et votre quartier, <strong>seulement si vous choisissez
             de les indiquer</strong> ;
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
       <Section title="À quoi cela sert">
         <p>
           Uniquement à établir les <strong>statistiques du jeu</strong> : nombre
-          de participants, devinettes les mieux connues, avis des joueurs. Ces
+          de participants, questions les mieux connues, avis des joueurs. Ces
           données ne sont ni vendues, ni transmises à des tiers, ni utilisées à
           des fins publicitaires.
         </p>

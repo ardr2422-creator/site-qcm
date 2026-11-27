@@ -91,6 +91,33 @@ comment on column public.sessions.live_game_id is
 create index if not exists sessions_live_game_idx
   on public.sessions (live_game_id);
 
+-- ── Plusieurs quiz sur le même site ──────────────────────────────────────
+-- « devinettes » (Royaume des Glaces) ou « histoire » (Histoire d'Argenteuil).
+-- Les parties enregistrées avant l'ajout du second quiz sont des devinettes.
+alter table public.sessions
+  add column if not exists quiz text not null default 'devinettes';
+alter table public.live_games
+  add column if not exists quiz text not null default 'devinettes';
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'sessions_quiz_check') then
+    alter table public.sessions
+      add constraint sessions_quiz_check check (quiz in ('devinettes', 'histoire'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'live_games_quiz_check') then
+    alter table public.live_games
+      add constraint live_games_quiz_check check (quiz in ('devinettes', 'histoire'));
+  end if;
+end
+$$;
+
+comment on column public.sessions.quiz is
+  'Quiz joué : devinettes (Royaume des Glaces) ou histoire (Histoire d''Argenteuil).';
+
+create index if not exists sessions_quiz_idx
+  on public.sessions (quiz, created_at);
+
 -- ── Sécurité : RLS activée partout, aucune policy publique ───────────────
 alter table public.sessions enable row level security;
 alter table public.answers  enable row level security;

@@ -1,4 +1,4 @@
-import { getOption, getQuestion } from "@/data/questions";
+import { getOption, getQuestion, getQuiz } from "@/data/quizzes";
 import { csvResponse, toCsv, type CsvCell } from "@/lib/csv";
 import { formatForCsv, today } from "@/lib/dates";
 import { parseFilters } from "@/lib/filters";
@@ -22,6 +22,7 @@ export async function GET(request: Request) {
 
     const headers = [
       "partie",
+      "quiz",
       "date_partie",
       "source",
       "quartier",
@@ -41,12 +42,14 @@ export async function GET(request: Request) {
     const rows: CsvCell[][] = [];
     for (const session of sessions) {
       for (const answer of session.answers) {
-        const question = getQuestion(answer.question_id);
+        const quiz = getQuiz(session.quiz);
+        const question = getQuestion(quiz, answer.question_id);
         const option = question
           ? getOption(question, answer.selected_option)
           : undefined;
         rows.push([
           session.id,
+          quiz.name,
           formatForCsv(session.created_at),
           session.source,
           session.district,

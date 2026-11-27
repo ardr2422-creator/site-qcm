@@ -1,3 +1,4 @@
+import { DEFAULT_QUIZ, isQuizId } from "@/data/quizzes";
 import { ApiError, detectDeviceType, ok, publicRoute } from "@/lib/server/api";
 import { PLAYER_NAME_MAX } from "@/lib/live";
 import { getLiveGameByCode } from "@/lib/server/live";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST /api/session — crée la partie.
- * Corps : { id, firstName?, district?, source?, replay?, liveCode? }
+ * Corps : { id, quiz?, firstName?, district?, source?, replay?, liveCode? }
  * Idempotent : renvoyer deux fois la même partie (réessai réseau) ne crée
  * pas de doublon et n'écrase rien.
  *
@@ -29,6 +30,7 @@ export const POST = publicRoute(
       throw new ApiError(400, "Identifiant de partie invalide.");
     }
 
+    let quiz = isQuizId(body.quiz) ? body.quiz : DEFAULT_QUIZ;
     let liveGameId: string | null = null;
     if (body.liveCode !== undefined && body.liveCode !== null) {
       const live = await getLiveGameByCode(body.liveCode);
@@ -39,6 +41,8 @@ export const POST = publicRoute(
         throw new ApiError(400, "Le nom est obligatoire pour une partie en direct.");
       }
       liveGameId = live.id;
+      // Le quiz est celui de la partie en direct, quoi qu'envoie le téléphone.
+      quiz = isQuizId(live.quiz) ? live.quiz : DEFAULT_QUIZ;
     }
 
     const { error } = await getSupabase()
@@ -46,6 +50,7 @@ export const POST = publicRoute(
       .upsert(
         {
           id: body.id.toLowerCase(),
+          quiz,
           first_name: cleanLine(body.firstName, liveGameId ? PLAYER_NAME_MAX : FIRST_NAME_MAX),
           district: liveGameId ? null : cleanDistrict(body.district),
           source: liveGameId ? "direct" : cleanSource(body.source),

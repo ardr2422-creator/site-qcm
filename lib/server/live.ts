@@ -9,6 +9,7 @@ import {
   rankPlayers,
   type LivePlayer,
 } from "@/lib/live";
+import { DEFAULT_QUIZ, isQuizId, type QuizId } from "@/data/quizzes";
 import { cleanLine } from "@/lib/validation";
 
 import { PG_UNIQUE_VIOLATION, getSupabase } from "./supabase";
@@ -19,6 +20,7 @@ export type LiveGame = {
   id: string;
   code: string;
   name: string;
+  quiz: QuizId;
   created_at: string;
   closed_at: string | null;
 };
@@ -31,14 +33,15 @@ export type LiveBoard = {
   generatedAt: string;
 };
 
-const GAME_COLUMNS = "id, code, name, created_at, closed_at";
+const GAME_COLUMNS = "id, code, name, quiz, created_at, closed_at";
 
 function dbError(context: string, error: { message: string; code?: string }) {
   return Object.assign(new Error(`${context} : ${error.message}`), { code: error.code });
 }
 
-export async function createLiveGame(rawName: unknown): Promise<LiveGame> {
+export async function createLiveGame(rawName: unknown, rawQuiz: unknown): Promise<LiveGame> {
   const name = cleanLine(rawName, LIVE_NAME_MAX) ?? "Partie en direct";
+  const quiz = isQuizId(rawQuiz) ? rawQuiz : DEFAULT_QUIZ;
   const supabase = getSupabase();
 
   // Un code aléatoire de 6 caractères : on réessaie dans le cas (rarissime) d'un doublon.
@@ -47,12 +50,13 @@ export async function createLiveGame(rawName: unknown): Promise<LiveGame> {
       id: randomUUID(),
       code: generateLiveCode(),
       name,
+      quiz,
       created_at: new Date().toISOString(),
       closed_at: null,
     };
     const { error } = await supabase
       .from("live_games")
-      .insert({ id: game.id, code: game.code, name: game.name });
+      .insert({ id: game.id, code: game.code, name: game.name, quiz: game.quiz });
     if (!error) return game;
     if (error.code !== PG_UNIQUE_VIOLATION) throw dbError("Création de la partie en direct", error);
   }

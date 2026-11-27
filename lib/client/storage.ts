@@ -19,6 +19,12 @@ export const STORAGE_KEYS = {
   source: "sga.source.v1",
 } as const;
 
+/** Clés propres à chaque quiz (le premier garde ses clés d'origine). */
+export function quizStorageKeys(quizId: string): { game: string; done: string } {
+  if (quizId === "devinettes") return { game: STORAGE_KEYS.game, done: STORAGE_KEYS.done };
+  return { game: `sga.${quizId}.game.v1`, done: `sga.${quizId}.done.v1` };
+}
+
 const memory = new Map<string, string>();
 let memoryOnly: boolean | null = null;
 

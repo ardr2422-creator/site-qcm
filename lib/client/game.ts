@@ -1,17 +1,19 @@
 "use client";
 
 import {
-  TOTAL_QUESTIONS,
   getOption,
   getQuestion,
+  getQuiz,
   isCorrectAnswer,
-  questions,
-} from "@/data/questions";
+  type Quiz,
+  type QuizId,
+} from "@/data/quizzes";
 import { cleanDistrict, cleanLine, cleanSource, FIRST_NAME_MAX } from "@/lib/validation";
 
 import { enqueue } from "./outbox";
 import {
   STORAGE_KEYS,
+  quizStorageKeys,
   randomUuid,
   readStored,
   useStored,
@@ -75,12 +77,13 @@ export type Profile = {
 /* ─────────────────────────────── Lecture ──────────────────────────────── */
 
 /** Écarte une partie enregistrée qui ne correspond plus aux questions actuelles. */
-function isUsable(game: LocalGame | null): game is LocalGame {
+function isUsable(quiz: Quiz, game: LocalGame | null): game is LocalGame {
+  const { questions } = quiz;
   if (!game || typeof game.sessionId !== "string") return false;
   if (!Array.isArray(game.answers) || typeof game.optionOrder !== "object") {
     return false;
   }
-  if (game.answers.length > TOTAL_QUESTIONS) return false;
+  if (game.answers.length > questions.length) return false;
 
   const everyQuestionHasItsOrder = questions.every((q) => {
     const order = game.optionOrder?.[String(q.id)];
@@ -102,20 +105,21 @@ function isUsable(game: LocalGame | null): game is LocalGame {
   });
 }
 
-export function readGame(): LocalGame | null {
-  const game = readStored<LocalGame>(STORAGE_KEYS.game);
-  return isUsable(game) ? game : null;
+export function readGame(quiz: Quiz): LocalGame | null {
+  const game = readStored<LocalGame>(quizStorageKeys(quiz.id).game);
+  return isUsable(quiz, game) ? game : null;
 }
 
 /** `undefined` pendant l'hydratation, `null` s'il n'y a pas de partie. */
-export function useGame(): LocalGame | null | undefined {
-  const game = useStored<LocalGame>(STORAGE_KEYS.game);
+export function useGame(quizId: QuizId): LocalGame | null | undefined {
+  const quiz = getQuiz(quizId);
+  const game = useStored<LocalGame>(quizStorageKeys(quiz.id).game);
   if (game === undefined) return undefined;
-  return isUsable(game) ? game : null;
+  return isUsable(quiz, game) ? game : null;
 }
 
-export function useDone(): DoneRecord | null | undefined {
-  return useStored<DoneRecord>(STORAGE_KEYS.done);
+export function useDone(quizId: QuizId): DoneRecord | null | undefined {
+  return useStored<DoneRecord>(quizStorageKeys(quizId).done);
 }
 
 export function gameScore(game: LocalGame): number {
@@ -156,8 +160,13 @@ function shuffle<T>(items: readonly T[]): T[] {
  * jamais comptée comme « rejouée » et ne marque pas l'appareil comme ayant
  * déjà participé (plusieurs joueurs peuvent se passer le même téléphone).
  */
-export function startGame(profile: Profile, live: LiveInfo | null = null): LocalGame {
-  const done = readStored<DoneRecord>(STORAGE_KEYS.done);
+export function startGame(
+  quiz: Quiz,
+  profile: Profile,
+  live: LiveInfo | null = null,
+): LocalGame {
+  const keys = quizStorageKeys(quiz.id);
+  const done = readStored<DoneRecord>(keys.done);
 
   const game: LocalGame = {
     sessionId: randomUuid(),
@@ -167,7 +176,7 @@ export function startGame(profile: Profile, live: LiveInfo | null = null): Local
     source: live ? null : readStored<string>(STORAGE_KEYS.source),
     startedAt: new Date().toISOString(),
     optionOrder: Object.fromEntries(
-      questions.map((q) => [String(q.id), shuffle(q.options.map((o) => o.id))]),
+      quiz.questions.map((q) => [String(q.id), shuffle(q.options.map((o) => o.id))]),
     ),
     answers: [],
     completedAt: null,
@@ -175,9 +184,10 @@ export function startGame(profile: Profile, live: LiveInfo | null = null): Local
     live,
   };
 
-  writeStored(STORAGE_KEYS.game, game);
+  writeStored(keys.game, game);
   enqueue("/api/session", {
     id: game.sessionId,
+    quiz: quiz.id,
     firstName: game.firstName,
     district: game.district,
     source: game.source,
@@ -191,35 +201,41 @@ export function startGame(profile: Profile, live: LiveInfo | null = null): Local
  * Enregistre la réponse à la question en cours. Sans effet si la question a
  * déjà reçu une réponse (on ne revient pas en arrière) ou n'est pas la suivante.
  */
-export function answerQuestion(questionId: number, optionId: string): LocalGame | null {
-  const game = readGame();
+export function answerQuestion(
+  quiz: Quiz,
+  questionId: number,
+  optionId: string,
+): LocalGame | null {
+  const keys = quizStorageKeys(quiz.id);
+  const total = quiz.questions.length;
+  const game = readGame(quiz);
   if (!game || isGameComplete(game)) return game;
 
-  const expected = questions[game.answers.length];
-  const question = getQuestion(questionId);
+  const expected = quiz.questions[game.answers.length];
+  const question = getQuestion(quiz, questionId);
   if (!expected || !question || expected.id !== questionId) return game;
   if (!getOption(question, optionId)) return game;
 
   const answers: LocalAnswer[] = [
     ...game.answers,
-    { questionId, optionId, correct: isCorrectAnswer(questionId, optionId) },
+    { questionId, optionId, correct: isCorrectAnswer(quiz, questionId, optionId) },
   ];
-  const finished = answers.length >= TOTAL_QUESTIONS;
+  const finished = answers.length >= total;
   const next: LocalGame = {
     ...game,
     answers,
     completedAt: finished ? new Date().toISOString() : null,
   };
 
-  writeStored(STORAGE_KEYS.game, next);
+  writeStored(keys.game, next);
   enqueue("/api/answer", { sessionId: game.sessionId, questionId, optionId });
 
   if (finished) {
     enqueue("/api/complete", { sessionId: game.sessionId });
-    if (!game.live && readStored<DoneRecord>(STORAGE_KEYS.done) === null) {
-      writeStored<DoneRecord>(STORAGE_KEYS.done, {
+    if (!game.live && readStored<DoneRecord>(keys.done) === null) {
+      writeStored<DoneRecord>(keys.done, {
         score: gameScore(next),
-        total: TOTAL_QUESTIONS,
+        total,
         completedAt: next.completedAt as string,
       });
     }
@@ -228,11 +244,15 @@ export function answerQuestion(questionId: number, optionId: string): LocalGame 
 }
 
 /** Envoie l'avis de fin de partie (une seule fois par partie). */
-export function sendFeedback(rating: number | null, comment: string | null): void {
-  const game = readGame();
+export function sendFeedback(
+  quiz: Quiz,
+  rating: number | null,
+  comment: string | null,
+): void {
+  const game = readGame(quiz);
   if (!game || !isGameComplete(game) || game.feedbackSent) return;
   if (rating === null && !comment) return;
 
-  writeStored(STORAGE_KEYS.game, { ...game, feedbackSent: true });
+  writeStored(quizStorageKeys(quiz.id).game, { ...game, feedbackSent: true });
   enqueue("/api/feedback", { sessionId: game.sessionId, rating, comment });
 }

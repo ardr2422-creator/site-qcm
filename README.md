@@ -127,6 +127,24 @@ garderaient l'ancienne adresse.
 Chaque envoi sur la branche principale du dépôt redéploie ensuite le site
 automatiquement.
 
+## Deux quiz sur le même site
+
+Le site propose deux quiz **indépendants** :
+
+| Quiz | Adresse | Questions |
+| ---- | ------- | --------- |
+| Le Royaume des Glaces (devinettes) | `qcm-argenteuil.vercel.app/` | `data/questions.ts` |
+| Histoire d'Argenteuil | `qcm-argenteuil.vercel.app/histoire` | `data/questions-histoire.ts` |
+
+Chaque quiz a ses propres statistiques (onglets en haut du tableau de bord),
+ses propres exports CSV, ses QR codes (choix « Vers quel quiz ? ») et peut
+être joué en partie en direct (choix du quiz à la création). Un visiteur qui a
+joué à l'un peut toujours jouer à l'autre.
+
+> Après cette mise à jour, **recollez `supabase/schema.sql`** dans Supabase
+> (SQL Editor → Run). Le script ajoute la colonne `quiz` ; les parties déjà
+> enregistrées restent comptées dans les devinettes. Il peut être relancé sans risque.
+
 ## 5. Modifier les questions et les textes
 
 Tout le contenu se trouve dans le dossier [`data/`](data) :
@@ -134,6 +152,8 @@ Tout le contenu se trouve dans le dossier [`data/`](data) :
 | Fichier                                  | Contenu                                                              |
 | ---------------------------------------- | -------------------------------------------------------------------- |
 | [`data/questions.ts`](data/questions.ts) | Les devinettes, leurs 4 réponses, la bonne réponse et l'anecdote     |
+| [`data/questions-histoire.ts`](data/questions-histoire.ts) | Les 5 questions du quiz « Histoire d'Argenteuil » |
+| [`data/quizzes.ts`](data/quizzes.ts) | Les textes d'accueil de chaque quiz (titre, présentation, mot de la fin) |
 | [`data/site.ts`](data/site.ts)           | Titre, sous-titre, phrase de fin, messages de score, page confidentialité |
 | [`data/districts.ts`](data/districts.ts) | La liste des quartiers proposés                                      |
 

@@ -18,6 +18,8 @@ type Props = {
   /** Position de la question dans le jeu (à partir de 0). */
   index: number;
   total: number;
+  /** « Devinette » ou « Question » (barre de progression). */
+  word?: string;
   /** Identifiants des réponses, dans l'ordre mélangé pour cette partie. */
   order: string[];
   /** Réponse déjà donnée à cette question, le cas échéant. */
@@ -67,6 +69,7 @@ export function QuestionView({
   question,
   index,
   total,
+  word,
   order,
   answer,
   focusOnMount,
@@ -110,7 +113,7 @@ export function QuestionView({
       aria-labelledby="enonce"
       className="-mx-3 animate-fade-up rounded-3xl bg-givre-100/85 px-3 py-3"
     >
-      <Progress current={index + 1} total={total} />
+      <Progress current={index + 1} total={total} word={word} />
 
       <h1
         id="enonce"

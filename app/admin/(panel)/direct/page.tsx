@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { createLiveAction, deleteLiveAction } from "@/app/admin/direct/actions";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
+import { QUIZ_IDS, getQuiz, quizzes } from "@/data/quizzes";
 import { formatDateTime } from "@/lib/dates";
 import { LIVE_NAME_MAX } from "@/lib/live";
 import { requireAdmin } from "@/lib/server/admin-auth";
@@ -57,6 +58,18 @@ export default async function LiveGamesPage() {
               className={`mt-1 ${fieldClasses}`}
             />
           </div>
+          <div className="sm:w-72">
+            <label htmlFor="quiz-partie" className="text-sm font-medium text-nuit-700">
+              Quiz joué
+            </label>
+            <select id="quiz-partie" name="quiz" defaultValue="devinettes" className={`mt-1 ${fieldClasses}`}>
+              {QUIZ_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {quizzes[id].name}
+                </option>
+              ))}
+            </select>
+          </div>
           <button
             type="submit"
             className="h-12 rounded-full bg-bleu-700 px-6 font-semibold text-white transition-colors hover:bg-bleu-800"
@@ -92,7 +105,8 @@ export default async function LiveGamesPage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-semibold text-nuit-900">{game.name}</p>
                   <p className="text-sm text-nuit-600">
-                    Code <strong className="font-mono tracking-wider text-nuit-800">{game.code}</strong> ·
+                    {getQuiz(game.quiz).name} · Code{" "}
+                    <strong className="font-mono tracking-wider text-nuit-800">{game.code}</strong> ·
                     créée le {formatDateTime(game.created_at)} ·{" "}
                     {game.closed_at ? "inscriptions closes" : "ouverte"}
                   </p>

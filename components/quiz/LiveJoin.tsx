@@ -5,13 +5,14 @@ import { useEffect, useState, type FormEvent } from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ArrowRight, Button, ButtonLink } from "@/components/ui/Button";
+import { DEFAULT_QUIZ, getQuiz, quizHref, type QuizId } from "@/data/quizzes";
 import { PLAYER_NAME_MAX } from "@/lib/live";
 import { isGameComplete, startGame, useGame } from "@/lib/client/game";
 import { typo } from "@/lib/typo";
 
 type Status =
   | { kind: "loading" }
-  | { kind: "open"; title: string; code: string }
+  | { kind: "open"; title: string; code: string; quiz: QuizId }
   | { kind: "closed"; title: string }
   | { kind: "missing" }
   | { kind: "offline" };
@@ -27,8 +28,9 @@ const fieldClasses =
  */
 export function LiveJoin({ code }: { code: string }) {
   const router = useRouter();
-  const game = useGame();
   const [status, setStatus] = useState<Status>({ kind: "loading" });
+  const quiz = getQuiz(status.kind === "open" ? status.quiz : DEFAULT_QUIZ);
+  const game = useGame(quiz.id);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -37,11 +39,11 @@ export function LiveJoin({ code }: { code: string }) {
     const check = async () => {
       try {
         const response = await fetch(`/api/direct/${encodeURIComponent(code)}`, { cache: "no-store" });
-        const data = (await response.json()) as { ok: boolean; name?: string; code?: string; open?: boolean };
+        const data = (await response.json()) as { ok: boolean; name?: string; code?: string; open?: boolean; quiz?: string };
         if (cancelled) return;
         if (!data.ok || !data.name || !data.code) setStatus({ kind: "missing" });
         else if (!data.open) setStatus({ kind: "closed", title: data.name });
-        else setStatus({ kind: "open", title: data.name, code: data.code });
+        else setStatus({ kind: "open", title: data.name, code: data.code, quiz: getQuiz(data.quiz).id });
       } catch {
         if (!cancelled) setStatus({ kind: "offline" });
       }
@@ -64,8 +66,8 @@ export function LiveJoin({ code }: { code: string }) {
       setError("Indiquez votre nom : il s’affichera au classement.");
       return;
     }
-    startGame({ firstName: cleaned, district: null }, { code: status.code, title: status.title });
-    router.push("/jeu");
+    startGame(quiz, { firstName: cleaned, district: null }, { code: status.code, title: status.title });
+    router.push(quizHref(quiz, "/jeu"));
   };
 
   return (
@@ -99,7 +101,7 @@ export function LiveJoin({ code }: { code: string }) {
                 : "Ce code ne correspond à aucune partie en cours. Vous pouvez tout de même jouer en solo."}
           </p>
           <div className="mt-6">
-            <ButtonLink href="/" variant="secondary" size="md">
+            <ButtonLink href={quizHref(quiz)} variant="secondary" size="md">
               Jouer en solo
             </ButtonLink>
           </div>
@@ -112,7 +114,7 @@ export function LiveJoin({ code }: { code: string }) {
             {typo(status.title)}
           </h1>
           <p className="mx-auto mt-3 max-w-sm text-nuit-700">
-            Cinq devinettes, et votre score s’affiche sur l’écran de
+            {quiz.questions.length === 5 ? "Cinq" : quiz.questions.length} {quiz.questionWord}s, et votre score s’affiche sur l’écran de
             l’organisatrice. À égalité, le plus rapide l’emporte !
           </p>
 
@@ -121,7 +123,7 @@ export function LiveJoin({ code }: { code: string }) {
               <p className="text-nuit-800">
                 Partie en cours pour <strong>{unfinished.firstName}</strong>.
               </p>
-              <Button size="md" className="mt-3" onClick={() => router.push("/jeu")}>
+              <Button size="md" className="mt-3" onClick={() => router.push(quizHref(quiz, "/jeu"))}>
                 Reprendre
               </Button>
             </div>

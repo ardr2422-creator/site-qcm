@@ -5,6 +5,7 @@ import {
   filterBounds,
   type DashboardFilters,
 } from "@/lib/filters";
+import { getQuiz } from "@/data/quizzes";
 import { computeStats, listFeedback, type DashboardStats, type FeedbackEntry } from "@/lib/stats";
 import type { AnswerRecord, FeedbackRecord, SessionRecord } from "@/lib/types";
 
@@ -29,7 +30,7 @@ const PAGE_SIZE = 1000;
 const MAX_ROWS = 50_000;
 
 const SESSION_COLUMNS =
-  "id, created_at, completed_at, first_name, district, source, score, replay, user_agent_type, " +
+  "id, quiz, created_at, completed_at, first_name, district, source, score, replay, user_agent_type, " +
   "answers(question_id, selected_option, is_correct, answered_at), " +
   "feedback(rating, comment, created_at)";
 
@@ -62,7 +63,11 @@ export async function fetchSessions(
 
   for (let offset = 0; offset < MAX_ROWS; offset += PAGE_SIZE) {
     // Les parties en direct (concours nominatifs) ne comptent jamais dans les statistiques.
-    let query = supabase.from("sessions").select(SESSION_COLUMNS).is("live_game_id", null);
+    let query = supabase
+      .from("sessions")
+      .select(SESSION_COLUMNS)
+      .is("live_game_id", null)
+      .eq("quiz", filters.quiz);
 
     if (!filters.includeReplays) query = query.eq("replay", false);
     if (fromIso) query = query.gte("created_at", fromIso);
@@ -136,7 +141,7 @@ export async function loadDashboard(
   ]);
 
   return {
-    stats: computeStats(sessions),
+    stats: computeStats(sessions, getQuiz(filters.quiz)),
     feedback: listFeedback(sessions),
     sources: sourceInfo.sources,
     hasSessionsWithoutSource: sourceInfo.hasSessionsWithoutSource,

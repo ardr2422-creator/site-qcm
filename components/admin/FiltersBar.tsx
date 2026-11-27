@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { DEFAULT_QUIZ } from "@/data/quizzes";
 import { addDays, today } from "@/lib/dates";
 import {
   NO_SOURCE,
@@ -49,6 +50,9 @@ export function FiltersBar({ filters, sources, hasSessionsWithoutSource }: Props
         action="/admin"
         className="grid grid-cols-2 items-end gap-x-4 gap-y-3 md:flex md:flex-wrap"
       >
+        {filters.quiz !== DEFAULT_QUIZ ? (
+          <input type="hidden" name="quiz" value={filters.quiz} />
+        ) : null}
         <div className="md:w-40">
           <label htmlFor="filtre-du" className={labelClasses}>
             Du
@@ -113,7 +117,7 @@ export function FiltersBar({ filters, sources, hasSessionsWithoutSource }: Props
           </button>
           {hasActiveFilters(filters) ? (
             <Link
-              href="/admin"
+              href={`/admin${filtersToQuery({ quiz: filters.quiz, from: null, to: null, source: null, includeReplays: false })}`}
               className="text-[0.9375rem] font-medium text-nuit-700 underline decoration-nuit-400 underline-offset-4 hover:text-ciel-600"
             >
               Réinitialiser

@@ -7,6 +7,7 @@ import { StatTiles } from "@/components/admin/StatTiles";
 import { Logo } from "@/components/brand/Logo";
 import { site } from "@/data/site";
 import { formatDateTime, formatDayKey } from "@/lib/dates";
+import { getQuiz } from "@/data/quizzes";
 import { NO_SOURCE, filtersToQuery, parseFilters, type DashboardFilters } from "@/lib/filters";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { loadDashboard, type DashboardData } from "@/lib/server/admin-data";
@@ -20,7 +21,7 @@ type Props = {
 };
 
 function describeFilters(filters: DashboardFilters): string {
-  const parts: string[] = [];
+  const parts: string[] = [`Quiz « ${getQuiz(filters.quiz).name} »`];
 
   if (filters.from && filters.to) {
     parts.push(

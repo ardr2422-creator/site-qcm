@@ -1,11 +1,11 @@
-import { TOTAL_QUESTIONS, isCorrectAnswer, questions } from "@/data/questions";
+import { getQuiz, isCorrectAnswer } from "@/data/quizzes";
 import { ApiError, ok, publicRoute } from "@/lib/server/api";
 import { getSupabase } from "@/lib/server/supabase";
 import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-type SessionRow = { id: string; completed_at: string | null; score: number | null };
+type SessionRow = { id: string; quiz: string | null; completed_at: string | null; score: number | null };
 type AnswerRow = { question_id: number; selected_option: string };
 
 /**
@@ -26,7 +26,7 @@ export const POST = publicRoute(
 
     const sessionResult = await supabase
       .from("sessions")
-      .select("id, completed_at, score")
+      .select("id, quiz, completed_at, score")
       .eq("id", sessionId)
       .maybeSingle();
     if (sessionResult.error) {
@@ -34,10 +34,13 @@ export const POST = publicRoute(
     }
     const session = sessionResult.data as SessionRow | null;
     if (!session) throw new ApiError(404, "Partie inconnue.");
+    const quiz = getQuiz(session.quiz);
+    const { questions } = quiz;
+    const total = questions.length;
 
     // Déjà terminée (réessai réseau) : on renvoie le score déjà enregistré.
     if (session.completed_at && session.score !== null) {
-      return ok({ score: session.score, total: TOTAL_QUESTIONS });
+      return ok({ score: session.score, total });
     }
 
     const answersResult = await supabase
@@ -57,7 +60,7 @@ export const POST = publicRoute(
 
     const score = questions.reduce(
       (total, q) =>
-        total + (isCorrectAnswer(q.id, answered.get(q.id) as string) ? 1 : 0),
+        total + (isCorrectAnswer(quiz, q.id, answered.get(q.id) as string) ? 1 : 0),
       0,
     );
 
@@ -70,6 +73,6 @@ export const POST = publicRoute(
       throw new Error(`Clôture de la partie : ${update.error.message}`);
     }
 
-    return ok({ score, total: TOTAL_QUESTIONS });
+    return ok({ score, total });
   },
 );

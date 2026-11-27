@@ -2,10 +2,12 @@ type Props = {
   /** Numéro de la question affichée (à partir de 1). */
   current: number;
   total: number;
+  /** « Devinette » ou « Question ». */
+  word?: string;
 };
 
 /** Barre de progression en segments : « Devinette 2 sur 5 ». */
-export function Progress({ current, total }: Props) {
+export function Progress({ current, total, word = "Devinette" }: Props) {
   return (
     <div
       role="progressbar"
@@ -13,10 +15,10 @@ export function Progress({ current, total }: Props) {
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={current}
-      aria-valuetext={`Devinette ${current} sur ${total}`}
+      aria-valuetext={`${word} ${current} sur ${total}`}
     >
       <div className="flex items-baseline justify-between">
-        <p className="surtitre">Devinette</p>
+        <p className="surtitre">{word}</p>
         <p className="font-serif text-lg font-semibold text-nuit-900" aria-hidden="true">
           {current}
           <span className="text-nuit-600"> / {total}</span>

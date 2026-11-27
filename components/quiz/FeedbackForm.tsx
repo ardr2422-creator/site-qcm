@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
+import { getQuiz, type QuizId } from "@/data/quizzes";
 import { sendFeedback } from "@/lib/client/game";
 import { COMMENT_MAX } from "@/lib/validation";
 
@@ -34,12 +35,13 @@ function Star({ filled }: { filled: boolean }) {
 }
 
 type Props = {
+  quizId: QuizId;
   /** Vrai si un avis a déjà été envoyé pour cette partie. */
   alreadySent: boolean;
 };
 
 /** « Votre avis » : note de 1 à 5 étoiles et mot libre, tous deux facultatifs. */
-export function FeedbackForm({ alreadySent }: Props) {
+export function FeedbackForm({ quizId, alreadySent }: Props) {
   const [rating, setRating] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
   const [comment, setComment] = useState("");
@@ -69,7 +71,7 @@ export function FeedbackForm({ alreadySent }: Props) {
       return;
     }
     setError(null);
-    sendFeedback(rating, text || null);
+    sendFeedback(getQuiz(quizId), rating, text || null);
   };
 
   const shown = hovered ?? rating ?? 0;

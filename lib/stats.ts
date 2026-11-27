@@ -1,4 +1,4 @@
-import { getCorrectOption, questions, type QuizQuestion } from "@/data/questions";
+import { getCorrectOption, type Quiz, type QuizQuestion } from "@/data/quizzes";
 
 import {
   addDays,
@@ -273,7 +273,8 @@ function hourlyTimeline(sessions: SessionRecord[]): {
 
 /* ───────────────────────────── Assemblage ─────────────────────────────── */
 
-export function computeStats(sessions: SessionRecord[]): DashboardStats {
+export function computeStats(sessions: SessionRecord[], quiz: Quiz): DashboardStats {
+  const { questions } = quiz;
   const started = sessions.length;
   const completedSessions = sessions.filter((s) => s.completed_at !== null);
   const scores = completedSessions
@@ -299,7 +300,7 @@ export function computeStats(sessions: SessionRecord[]): DashboardStats {
     ...questions.map((q, index) => {
       const count = answeredQuestion(q.id);
       return {
-        label: `A répondu à la devinette ${index + 1}`,
+        label: `A répondu à la ${quiz.questionWord} ${index + 1}`,
         count,
         share: percent(count, started),
       };
