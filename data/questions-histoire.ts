@@ -1,19 +1,20 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────
- *  QUIZ 2 — HISTOIRE D'ARGENTEUIL
+ *  QUIZ 2 — HISTOIRE D'ARGENTEUIL : les noms de nos rues
  * ─────────────────────────────────────────────────────────────────────────
  *  Même mode d'emploi que data/questions.ts (identifiants, bonne réponse,
- *  anecdote). Les questions vont du Moyen Âge au XIXe siècle.
+ *  anecdote). Chaque question part d'un nom de rue ou d'un personnage.
  *
  *  Sources des bonnes réponses :
- *   1. Sainte Tunique, offerte selon la tradition par Charlemagne vers 800,
- *      conservée à la basilique Saint-Denys (diocèse, ville d'Argenteuil).
- *   2. Abbaye Notre-Dame, l'une des plus importantes d'Île-de-France au
- *      Moyen Âge (guide touristique de la ville d'Argenteuil).
- *   3. Héloïse, prieure du monastère d'Argenteuil au XIIe siècle (Universalis).
- *   4. La vigne : Argenteuil compte parmi les grands vignobles d'Île-de-France
- *      au XVIIIe siècle (préfecture de région, ville d'Argenteuil).
- *   5. Le chemin de fer Paris–Argenteuil, ouvert le 28 avril 1851.
+ *   1. Boulevard Héloïse : Héloïse, prieure du monastère d'Argenteuil vers
+ *      1118 (Universalis ; notice de toponymie du boulevard).
+ *   2. Avenue Gabriel-Péri : député d'Argenteuil élu en 1932, réélu en 1936,
+ *      fusillé au Mont-Valérien le 15 décembre 1941.
+ *   3. Rue Paul-Vaillant-Couturier : ancienne Grande-Rue ; écrivain,
+ *      journaliste, cofondateur du Parti communiste (1892-1937).
+ *   4. Claude Monet a vécu à Argenteuil de 1871 à 1878.
+ *   5. Monet habitait au 21, boulevard Saint-Denis (1874-1878), aujourd'hui
+ *      boulevard Karl-Marx (documents patrimoine de la ville).
  * ─────────────────────────────────────────────────────────────────────────
  */
 
@@ -22,31 +23,7 @@ import { assertQuestionsAreValid, type QuizQuestion } from "./questions.ts";
 export const questions: QuizQuestion[] = [
   {
     id: 1,
-    text: "Selon la tradition, l'empereur Charlemagne m'aurait offerte à l'abbaye d'Argenteuil vers l'an 800. Aujourd'hui encore, des pèlerins viennent du monde entier pour me voir. Que suis-je ?",
-    options: [
-      { id: "sainte-tunique", label: "La Sainte Tunique", correct: true },
-      { id: "sainte-couronne", label: "La Sainte Couronne" },
-      { id: "saint-suaire", label: "Le Saint Suaire" },
-      { id: "saint-calice", label: "Le Saint Calice" },
-    ],
-    anecdote:
-      "La Sainte Tunique est conservée à la basilique Saint-Denys. Lors de son ostension de 2016, plus de 200 000 pèlerins sont venus la voir.",
-  },
-  {
-    id: 2,
-    text: "Au Moyen Âge, j'étais l'une des plus importantes abbayes d'Île-de-France, et c'est autour de moi que la ville s'est développée. Quel est mon nom ?",
-    options: [
-      { id: "abbaye-notre-dame", label: "L'abbaye Notre-Dame", correct: true },
-      { id: "abbaye-royaumont", label: "L'abbaye de Royaumont" },
-      { id: "abbaye-cluny", label: "L'abbaye de Cluny" },
-      { id: "abbaye-fontevraud", label: "L'abbaye de Fontevraud" },
-    ],
-    anecdote:
-      "L'abbaye Notre-Dame d'Argenteuil a été fondée au VIIe siècle. Ses moines ont aussi beaucoup développé la vigne autour de la ville.",
-  },
-  {
-    id: 3,
-    text: "Au XIIe siècle, je suis devenue prieure du monastère d'Argenteuil. Mes lettres d'amour échangées avec le philosophe Abélard sont restées célèbres. Qui suis-je ?",
+    text: "Un grand boulevard du centre-ville porte mon nom. Au XIIe siècle, j'ai été prieure du monastère d'Argenteuil, et mes lettres d'amour avec le philosophe Abélard sont restées célèbres. Qui suis-je ?",
     options: [
       { id: "heloise", label: "Héloïse", correct: true },
       { id: "blanche-castille", label: "Blanche de Castille" },
@@ -54,31 +31,59 @@ export const questions: QuizQuestion[] = [
       { id: "alienor-aquitaine", label: "Aliénor d'Aquitaine" },
     ],
     anecdote:
-      "Héloïse avait été élevée au monastère d'Argenteuil avant d'en devenir la prieure. Ses lettres avec Abélard sont parmi les plus célèbres du Moyen Âge.",
+      "Le boulevard Héloïse a été tracé au XIXe siècle sur un ancien bras de la Seine, comblé lors de la démolition des remparts.",
+  },
+  {
+    id: 2,
+    text: "Une avenue d'Argenteuil porte mon nom. J'ai été élu député d'Argenteuil en 1932, puis fusillé par les nazis au Mont-Valérien en 1941. Qui suis-je ?",
+    options: [
+      { id: "gabriel-peri", label: "Gabriel Péri", correct: true },
+      { id: "jean-jaures", label: "Jean Jaurès" },
+      { id: "jean-moulin", label: "Jean Moulin" },
+      { id: "pierre-brossolette", label: "Pierre Brossolette" },
+    ],
+    anecdote:
+      "Journaliste et député, Gabriel Péri a été arrêté en mai 1941 puis exécuté comme otage le 15 décembre 1941. De nombreuses villes de France lui rendent hommage.",
+  },
+  {
+    id: 3,
+    text: "La rue qui porte mon nom s'appelait autrefois la Grande-Rue. Écrivain et journaliste, j'ai participé à la fondation du Parti communiste français. Qui suis-je ?",
+    options: [
+      {
+        id: "paul-vaillant-couturier",
+        label: "Paul Vaillant-Couturier",
+        correct: true,
+      },
+      { id: "emile-zola", label: "Émile Zola" },
+      { id: "victor-hugo", label: "Victor Hugo" },
+      { id: "louis-aragon", label: "Louis Aragon" },
+    ],
+    anecdote:
+      "Paul Vaillant-Couturier (1892-1937) a aussi été rédacteur en chef du journal L'Humanité. La rue a également porté le nom de rue d'Enghien.",
   },
   {
     id: 4,
-    text: "Au XVIIIe siècle, je couvrais une grande partie des coteaux d'Argenteuil, au point d'en faire l'un des plus grands centres de production de la région. Que suis-je ?",
+    text: "Peintre impressionniste, j'ai vécu à Argenteuil de 1871 à 1878 et j'y ai peint des dizaines de tableaux des bords de Seine. Qui suis-je ?",
     options: [
-      { id: "vigne", label: "La vigne", correct: true },
-      { id: "ble", label: "Le blé" },
-      { id: "houblon", label: "Le houblon" },
-      { id: "lavande", label: "La lavande" },
+      { id: "claude-monet", label: "Claude Monet", correct: true },
+      { id: "auguste-renoir", label: "Auguste Renoir" },
+      { id: "alfred-sisley", label: "Alfred Sisley" },
+      { id: "gustave-caillebotte", label: "Gustave Caillebotte" },
     ],
     anecdote:
-      "Le vin d'Argenteuil se buvait jusque dans les guinguettes parisiennes. Le vignoble a ensuite disparu au XIXe siècle, avec les maladies de la vigne et l'urbanisation.",
+      "Renoir, Sisley et Caillebotte sont eux aussi venus peindre à Argenteuil, souvent aux côtés de Monet : la ville est l'un des berceaux de l'impressionnisme.",
   },
   {
     id: 5,
-    text: "En quelle année le chemin de fer est-il arrivé à Argenteuil, mettant la ville à quelques minutes de Paris ?",
+    text: "De 1874 à 1878, Claude Monet a habité au 21, boulevard Saint-Denis. Quel nom ce boulevard porte-t-il aujourd'hui ?",
     options: [
-      { id: "annee-1851", label: "En 1851", correct: true },
-      { id: "annee-1789", label: "En 1789" },
-      { id: "annee-1900", label: "En 1900" },
-      { id: "annee-1937", label: "En 1937" },
+      { id: "bd-karl-marx", label: "Le boulevard Karl-Marx", correct: true },
+      { id: "bd-heloise", label: "Le boulevard Héloïse" },
+      { id: "bd-jean-jaures", label: "Le boulevard Jean-Jaurès" },
+      { id: "bd-victor-hugo", label: "Le boulevard Victor-Hugo" },
     ],
     anecdote:
-      "La ligne a été ouverte le 28 avril 1851. Le train a fait d'Argenteuil un lieu de promenade et de loisirs très prisé des Parisiens… et des peintres.",
+      "C'est dans le jardin de cette maison que Monet a peint plusieurs toiles célèbres de sa famille, sa femme Camille et son fils Jean.",
   },
 ];
 
