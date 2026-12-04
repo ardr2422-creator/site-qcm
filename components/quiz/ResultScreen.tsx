@@ -15,7 +15,7 @@ import {
   getOption,
   getQuiz,
   quizHref,
-  quizzes,
+  otherQuizzes,
   type QuizId,
 } from "@/data/quizzes";
 import { scoreMessage } from "@/data/site";
@@ -51,7 +51,7 @@ export function ResultScreen({ quizId }: { quizId: QuizId }) {
   const score = gameScore(game);
   const total = questions.length;
   // L'autre quiz du site, proposé en fin de partie.
-  const other = Object.values(quizzes).find((q) => q.id !== quiz.id);
+  const others = otherQuizzes(quiz);
 
   const replay = () => {
     startGame(quiz, { firstName: game.firstName, district: game.district });
@@ -199,11 +199,11 @@ export function ResultScreen({ quizId }: { quizId: QuizId }) {
           <Button variant="quiet" size="md" onClick={replay}>
             Rejouer pour le plaisir
           </Button>
-          {other ? (
-            <ButtonLink href={quizHref(other)} variant="secondary" size="md">
-              {other.id === "histoire" ? "Découvrir le quiz Histoire d’Argenteuil" : "Jouer aussi aux devinettes"}
+          {others.map((other) => (
+            <ButtonLink key={other.id} href={quizHref(other)} variant="secondary" size="md">
+              Jouer à {typo(other.invite)}
             </ButtonLink>
-          ) : null}
+          ))}
           <ButtonLink href={quizHref(quiz)} variant="quiet" size="md">
             Retour à l’accueil
           </ButtonLink>

@@ -48,7 +48,7 @@ export function QrGenerator({ siteUrl }: Props) {
   const source =
     choice === NONE ? null : choice === CUSTOM ? cleanSource(custom) : choice;
   const url = useMemo(() => buildPlayUrl(siteUrl, source, quiz.path), [siteUrl, source, quiz.path]);
-  const fileBase = `qr-${quiz.id === "histoire" ? "histoire-argenteuil" : "royaume-des-glaces"}${source ? `-${source}` : ""}`;
+  const fileBase = `qr-${quiz.id === "devinettes" ? "royaume-des-glaces" : quiz.id}${source ? `-${source}` : ""}`;
 
   useEffect(() => {
     let cancelled = false;

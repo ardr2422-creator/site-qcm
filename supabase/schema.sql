@@ -92,28 +92,24 @@ create index if not exists sessions_live_game_idx
   on public.sessions (live_game_id);
 
 -- ── Plusieurs quiz sur le même site ──────────────────────────────────────
--- « devinettes » (Royaume des Glaces) ou « histoire » (Histoire d'Argenteuil).
+-- « devinettes » (Royaume des Glaces), « histoire » (Histoire d'Argenteuil)
+-- ou « orgemont » (le quartier d'Orgemont).
 -- Les parties enregistrées avant l'ajout du second quiz sont des devinettes.
 alter table public.sessions
   add column if not exists quiz text not null default 'devinettes';
 alter table public.live_games
   add column if not exists quiz text not null default 'devinettes';
 
-do $$
-begin
-  if not exists (select 1 from pg_constraint where conname = 'sessions_quiz_check') then
-    alter table public.sessions
-      add constraint sessions_quiz_check check (quiz in ('devinettes', 'histoire'));
-  end if;
-  if not exists (select 1 from pg_constraint where conname = 'live_games_quiz_check') then
-    alter table public.live_games
-      add constraint live_games_quiz_check check (quiz in ('devinettes', 'histoire'));
-  end if;
-end
-$$;
+-- Liste des quiz autorisés (recréée à chaque exécution pour suivre les ajouts).
+alter table public.sessions drop constraint if exists sessions_quiz_check;
+alter table public.sessions
+  add constraint sessions_quiz_check check (quiz in ('devinettes', 'histoire', 'orgemont'));
+alter table public.live_games drop constraint if exists live_games_quiz_check;
+alter table public.live_games
+  add constraint live_games_quiz_check check (quiz in ('devinettes', 'histoire', 'orgemont'));
 
 comment on column public.sessions.quiz is
-  'Quiz joué : devinettes (Royaume des Glaces) ou histoire (Histoire d''Argenteuil).';
+  'Quiz joué : devinettes, histoire ou orgemont.';
 
 create index if not exists sessions_quiz_idx
   on public.sessions (quiz, created_at);

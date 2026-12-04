@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Logo } from "@/components/brand/Logo";
 import { FrostFrieze, Ornament } from "@/components/illustrations/Winter";
-import { getQuiz, quizHref, quizzes, type QuizId } from "@/data/quizzes";
+import { getQuiz, otherQuizzes, quizHref, type QuizId } from "@/data/quizzes";
 import { site } from "@/data/site";
 import { typo } from "@/lib/typo";
 
@@ -11,7 +11,7 @@ import { HomeCta } from "./HomeCta";
 /** Page d'accueil d'un quiz (logo, présentation, bouton pour jouer). */
 export function QuizHome({ quizId }: { quizId: QuizId }) {
   const quiz = getQuiz(quizId);
-  const other = Object.values(quizzes).find((q) => q.id !== quiz.id);
+  const others = otherQuizzes(quiz);
 
   return (
     <article className="carte my-auto animate-fade-up px-6 pb-9 pt-8 text-center sm:px-10 sm:pb-11 sm:pt-10">
@@ -41,15 +41,20 @@ export function QuizHome({ quizId }: { quizId: QuizId }) {
 
       <FrostFrieze count={5} className="mx-auto mt-9 w-full max-w-[12rem]" />
 
-      {other ? (
+      {others.length > 0 ? (
         <p className="mt-6 text-[0.9375rem] text-nuit-700">
-          {other.id === "histoire" ? "Envie d’un autre défi ? " : "Et aussi : "}
-          <Link
-            href={quizHref(other)}
-            className="font-semibold text-bleu-700 underline underline-offset-4 hover:text-bleu-800"
-          >
-            {other.id === "histoire" ? "le quiz Histoire d’Argenteuil" : "le jeu de devinettes"}
-          </Link>
+          Et aussi :{" "}
+          {others.map((other, index) => (
+            <span key={other.id}>
+              {index > 0 ? (index === others.length - 1 ? " et " : ", ") : null}
+              <Link
+                href={quizHref(other)}
+                className="font-semibold text-bleu-700 underline underline-offset-4 hover:text-bleu-800"
+              >
+                {typo(other.invite)}
+              </Link>
+            </span>
+          ))}
         </p>
       ) : null}
     </article>

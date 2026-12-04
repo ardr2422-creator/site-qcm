@@ -127,14 +127,15 @@ garderaient l'ancienne adresse.
 Chaque envoi sur la branche principale du dépôt redéploie ensuite le site
 automatiquement.
 
-## Deux quiz sur le même site
+## Trois quiz sur le même site
 
-Le site propose deux quiz **indépendants** :
+Le site propose trois quiz **indépendants** :
 
 | Quiz | Adresse | Questions |
 | ---- | ------- | --------- |
 | Le Royaume des Glaces (devinettes) | `qcm-argenteuil.vercel.app/` | `data/questions.ts` |
 | Histoire d'Argenteuil | `qcm-argenteuil.vercel.app/histoire` | `data/questions-histoire.ts` |
+| Le quartier d'Orgemont | `qcm-argenteuil.vercel.app/orgemont` | `data/questions-orgemont.ts` |
 
 Chaque quiz a ses propres statistiques (onglets en haut du tableau de bord),
 ses propres exports CSV, ses QR codes (choix « Vers quel quiz ? ») et peut

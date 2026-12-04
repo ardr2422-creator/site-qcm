@@ -2,11 +2,12 @@
  * ─────────────────────────────────────────────────────────────────────────
  *  LES QUIZ DU SITE
  * ─────────────────────────────────────────────────────────────────────────
- *  Le site propose deux quiz indépendants, chacun avec sa propre adresse,
+ *  Le site propose trois quiz indépendants, chacun avec sa propre adresse,
  *  ses propres questions et ses propres statistiques :
  *
  *   - « devinettes » : Le Royaume des Glaces d'Argenteuil  → adresse « / »
  *   - « histoire »   : Histoire d'Argenteuil               → adresse « /histoire »
+ *   - « orgemont »   : Le quartier d'Orgemont              → adresse « /orgemont »
  *
  *  Les textes d'accueil de chaque quiz se modifient ici. Les questions sont
  *  dans data/questions.ts (devinettes) et data/questions-histoire.ts.
@@ -22,9 +23,10 @@ import {
   type QuizQuestion,
 } from "./questions.ts";
 import { questions as histoireQuestions } from "./questions-histoire.ts";
+import { questions as orgemontQuestions } from "./questions-orgemont.ts";
 import { site } from "./site.ts";
 
-export const QUIZ_IDS = ["devinettes", "histoire"] as const;
+export const QUIZ_IDS = ["devinettes", "histoire", "orgemont"] as const;
 export type QuizId = (typeof QUIZ_IDS)[number];
 export const DEFAULT_QUIZ: QuizId = "devinettes";
 
@@ -34,6 +36,8 @@ export type Quiz = {
   name: string;
   /** Début de l'adresse : "" pour la page d'accueil, "/histoire"… */
   path: string;
+  /** Nom utilisé dans les liens vers ce quiz (« le quiz Orgemont »). */
+  invite: string;
   /** Mot employé pour une question (« devinette », « question »). */
   questionWord: string;
   eyebrow: string;
@@ -52,6 +56,7 @@ export const quizzes: Record<QuizId, Quiz> = {
     id: "devinettes",
     name: "Devinettes (Royaume des Glaces)",
     path: "",
+    invite: "le jeu de devinettes",
     questionWord: "devinette",
     eyebrow: site.eyebrow,
     tagline: site.tagline,
@@ -67,6 +72,7 @@ export const quizzes: Record<QuizId, Quiz> = {
     id: "histoire",
     name: "Histoire d'Argenteuil",
     path: "/histoire",
+    invite: "le quiz Histoire d'Argenteuil",
     questionWord: "question",
     eyebrow: "Quiz Histoire d'Argenteuil",
     tagline: "Remontez le temps dans notre ville",
@@ -80,7 +86,30 @@ export const quizzes: Record<QuizId, Quiz> = {
     perfect: "Un sans-faute : l'histoire d'Argenteuil n'a plus de secret pour vous.",
     questions: histoireQuestions,
   },
+  orgemont: {
+    id: "orgemont",
+    name: "Le quartier d'Orgemont",
+    path: "/orgemont",
+    invite: "le quiz Orgemont",
+    questionWord: "question",
+    eyebrow: "Quiz Orgemont",
+    tagline: "Histoire, culture et vie de quartier",
+    intro:
+      "Dix questions sur Orgemont : sa butte, son passé, ses lieux et la vie de ses habitants. Connaissez-vous vraiment votre quartier ?",
+    mention: "Participation anonyme • 4 minutes",
+    closing:
+      "Orgemont a mille histoires à raconter… Merci d'avoir joué et bonne promenade sur la butte !",
+    description:
+      "Dix questions sur le quartier d'Orgemont. Participation anonyme, 4 minutes.",
+    perfect: "Un sans-faute : Orgemont n'a plus de secret pour vous.",
+    questions: orgemontQuestions,
+  },
 };
+
+/** Les autres quiz du site (pour les proposer en fin de partie). */
+export function otherQuizzes(quiz: Quiz): Quiz[] {
+  return QUIZ_IDS.filter((id) => id !== quiz.id).map((id) => quizzes[id]);
+}
 
 export function isQuizId(value: unknown): value is QuizId {
   return typeof value === "string" && (QUIZ_IDS as readonly string[]).includes(value);

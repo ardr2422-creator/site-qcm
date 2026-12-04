@@ -10,9 +10,11 @@ import { useGame } from "@/lib/client/game";
 export function SessionIdNote() {
   const devinettes = useGame("devinettes");
   const histoire = useGame("histoire");
+  const orgemont = useGame("orgemont");
   const games = [
     { quiz: quizzes.devinettes, game: devinettes },
     { quiz: quizzes.histoire, game: histoire },
+    { quiz: quizzes.orgemont, game: orgemont },
   ].filter((entry) => entry.game);
   if (games.length === 0) return null;
 
