@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La playlist du Royaume des Glaces</title>
+<meta name="description" content="Des musiques dans le thème de chaque quiz du Royaume des Glaces d'Argenteuil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --givre-50: #f8fbfe; --givre-100: #eef5fb; --givre-300: #d0dfee; --givre-400: #b4c8de;
+    --bleu-700: #1c4a94; --bleu-800: #163b77; --ciel-500: #0e8bd6; --ciel-600: #0a6fae;
+    --nuit-600: #4a5b74; --nuit-700: #31435c; --nuit-900: #122038;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--givre-100); color: var(--nuit-900);
+    font: 400 1.0625rem/1.55 Inter, system-ui, sans-serif;
+  }
+  .bandeau { height: 6px; background: linear-gradient(90deg, var(--bleu-700), #38bdf8, var(--bleu-700)); }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  header { text-align: center; }
+  header img { width: min(20rem, 80%); height: auto; }
+  .surtitre { margin: 1.25rem 0 0; font-size: .8125rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--bleu-700); }
+  h1 { margin: .25rem 0 0; font: italic 500 1.75rem/1.2 Fraunces, Georgia, serif; color: var(--ciel-600); }
+  .intro { max-width: 34rem; margin: .75rem auto 0; color: var(--nuit-700); }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1.75rem 0 1.5rem; }
+  nav button {
+    min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
+    border: 2px solid var(--givre-400); background: #fff; color: var(--nuit-900);
+    font: 600 .9375rem Inter, sans-serif;
+  }
+  nav button[aria-selected="true"] { background: var(--bleu-700); border-color: var(--bleu-700); color: #fff; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--ciel-500); outline-offset: 2px; }
+  .theme { margin: 0 0 1rem; text-align: center; color: var(--nuit-700); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  li {
+    background: rgba(255,255,255,.88); border: 1px solid var(--givre-300); border-radius: 1rem;
+    padding: 1rem 1.1rem; display: grid; grid-template-columns: 2.25rem 1fr; gap: .25rem .9rem;
+  }
+  .num {
+    grid-row: span 3; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    display: grid; place-items: center; background: var(--givre-100); color: var(--bleu-700);
+    font: 600 1.05rem Fraunces, serif;
+  }
+  .titre { margin: 0; font-weight: 600; font-size: 1.0625rem; }
+  .artiste { color: var(--nuit-600); font-weight: 400; }
+  .pourquoi { margin: 0; color: var(--nuit-700); font-size: .9375rem; }
+  .liens { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; }
+  .liens a {
+    display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: 999px;
+    text-decoration: none; font-weight: 600; font-size: .9375rem;
+    border: 2px solid var(--bleu-700); color: var(--bleu-700); background: #fff;
+  }
+  .liens a.principal { background: var(--bleu-700); color: #fff; }
+  .liens a:hover { background: var(--bleu-800); border-color: var(--bleu-800); color: #fff; }
+  .video { grid-column: 1 / -1; margin-top: .5rem; aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: .75rem; }
+  footer { margin-top: 2.5rem; text-align: center; font-size: .9375rem; color: var(--nuit-600); }
+  footer a { color: var(--bleu-700); }
+  @media (max-width: 30rem) { li { grid-template-columns: 1fr; } .num { grid-row: auto; } }
+</style>
+</head>
+<body>
+<div class="bandeau"></div>
+<main>
+  <header>
+    <img src="https://qcm-argenteuil.vercel.app/logo/royaume-des-glaces.svg" alt="Le Royaume des Glaces d'Argenteuil" width="1128" height="484">
+    <p class="surtitre">La playlist</p>
+    <h1>Des musiques pour accompagner chaque quiz</h1>
+    <p class="intro">Choisissez un quiz, puis lancez les morceaux : en fond sonore pendant le jeu, ou pour prolonger le voyage chez vous.</p>
+  </header>
+
+  <nav role="tablist" aria-label="Choix du quiz" id="onglets"></nav>
+  <section id="panneau" role="tabpanel" aria-live="polite"></section>
+
+  <footer>
+    <p>Envie de jouer ? <a href="https://qcm-argenteuil.vercel.app">Les quiz du Royaume des Glaces</a></p>
+  </footer>
+</main>
+
+<script>
+/*
+ * ─────────────────────────────────────────────────────────────────────
+ *  LA PLAYLIST — c'est ici qu'on ajoute ou retire des morceaux.
+ *  Pour chaque morceau :
+ *   - titre, artiste, pourquoi (une phrase sur le lien avec le quiz) ;
+ *   - youtube (facultatif) : l'identifiant de la vidéo, c'est-à-dire ce
+ *     qui suit « v= » dans le lien YouTube. S'il est rempli, la vidéo
+ *     s'affiche directement dans la page. Sinon, les boutons ouvrent une
+ *     recherche YouTube / Spotify.
+ * ─────────────────────────────────────────────────────────────────────
+ */
+const PLAYLISTS = [
+  {
+    id: "devinettes",
+    nom: "Royaume des Glaces",
+    theme: "L'hiver, la Seine et les peintres impressionnistes qui ont fait la renommée d'Argenteuil.",
+    morceaux: [
+      { titre: "L'Hiver (Les Quatre Saisons)", artiste: "Antonio Vivaldi", pourquoi: "Le grand classique de l'hiver, pour entrer dans le Royaume des Glaces." },
+      { titre: "Valse des flocons de neige (Casse-Noisette)", artiste: "Piotr Ilitch Tchaïkovski", pourquoi: "Une valse féerique qui fait tomber la neige." },
+      { titre: "Clair de lune", artiste: "Claude Debussy", pourquoi: "Debussy est le musicien de l'impressionnisme, l'époque où Monet peignait à Argenteuil." },
+      { titre: "Gymnopédie n° 1", artiste: "Erik Satie", pourquoi: "Une musique douce et lumineuse, comme les reflets de la Seine sur les toiles des peintres." },
+      { titre: "Aquarium (Le Carnaval des animaux)", artiste: "Camille Saint-Saëns", pourquoi: "Des notes qui scintillent comme l'eau et la glace." },
+    ],
+  },
+  {
+    id: "histoire",
+    nom: "Histoire d'Argenteuil",
+    theme: "Un voyage dans le temps, des chants du Moyen Âge à la Résistance.",
+    morceaux: [
+      { titre: "Planctus (chants d'Abélard)", artiste: "Pierre Abélard", pourquoi: "Abélard, l'amour d'Héloïse, était aussi poète et compositeur au XIIe siècle." },
+      { titre: "Le Temps des cerises", artiste: "Jean-Baptiste Clément (paroles), Antoine Renard (musique)", pourquoi: "Une chanson de 1866, à l'époque où Monet s'installe à Argenteuil." },
+      { titre: "Barcarolle (Les Contes d'Hoffmann)", artiste: "Jacques Offenbach", pourquoi: "Une musique de bateau, comme les régates sur la Seine au XIXe siècle." },
+      { titre: "Le Chant des partisans", artiste: "Anna Marly, Joseph Kessel et Maurice Druon", pourquoi: "L'hymne de la Résistance, en hommage à Gabriel Péri, député d'Argenteuil fusillé en 1941." },
+      { titre: "Gnossienne n° 1", artiste: "Erik Satie", pourquoi: "Un air mystérieux de la Belle Époque, au temps où Georges Braque naît à Argenteuil." },
+    ],
+  },
+  {
+    id: "orgemont",
+    nom: "Le quartier d'Orgemont",
+    theme: "L'ambiance des guinguettes de la butte, les bals du dimanche et l'accordéon.",
+    morceaux: [
+      { titre: "Quand on s'promène au bord de l'eau", artiste: "Jean Gabin", pourquoi: "La chanson des sorties du dimanche au bord de l'eau et dans les guinguettes." },
+      { titre: "Le Petit Vin blanc", artiste: "Lina Margy", pourquoi: "Le grand air de guinguette : « Ah ! le petit vin blanc qu'on boit sous les tonnelles »." },
+      { titre: "Ah ! le petit bal perdu", artiste: "Bourvil", pourquoi: "La nostalgie des bals de quartier." },
+      { titre: "La Java bleue", artiste: "Fréhel", pourquoi: "Une java d'accordéon, comme on en dansait sur les buttes autour de Paris." },
+      { titre: "Sous le ciel de Paris", artiste: "Yves Montand", pourquoi: "Pour la vue sur Paris depuis le haut de la butte d'Orgemont." },
+    ],
+  },
+];
+
+const onglets = document.getElementById("onglets");
+const panneau = document.getElementById("panneau");
+
+function lien(url, texte, principal) {
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = texte;
+  if (principal) a.className = "principal";
+  return a;
+}
+
+function afficher(playlist) {
+  for (const b of onglets.children) b.setAttribute("aria-selected", String(b.dataset.id === playlist.id));
+  panneau.replaceChildren();
+  const theme = document.createElement("p");
+  theme.className = "theme"; theme.textContent = playlist.theme;
+  const liste = document.createElement("ol");
+  playlist.morceaux.forEach((m, i) => {
+    const li = document.createElement("li");
+    const num = document.createElement("span"); num.className = "num"; num.textContent = i + 1;
+    const titre = document.createElement("p"); titre.className = "titre"; titre.textContent = m.titre + " ";
+    const artiste = document.createElement("span"); artiste.className = "artiste"; artiste.textContent = "— " + m.artiste;
+    titre.append(artiste);
+    const pourquoi = document.createElement("p"); pourquoi.className = "pourquoi"; pourquoi.textContent = m.pourquoi;
+    const recherche = encodeURIComponent(m.titre + " " + m.artiste);
+    const liens = document.createElement("div"); liens.className = "liens";
+    liens.append(
+      lien(m.youtube ? "https://www.youtube.com/watch?v=" + m.youtube : "https://www.youtube.com/results?search_query=" + recherche, "Écouter sur YouTube", true),
+      lien("https://open.spotify.com/search/" + recherche, "Spotify"),
+    );
+    li.append(num, titre, pourquoi, liens);
+    if (m.youtube) {
+      const f = document.createElement("iframe");
+      f.className = "video"; f.loading = "lazy"; f.title = m.titre;
+      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(m.youtube);
+      f.allow = "encrypted-media; picture-in-picture"; f.allowFullscreen = true;
+      li.append(f);
+    }
+    liste.append(li);
+  });
+  panneau.append(theme, liste);
+  try { localStorage.setItem("playlist.onglet", playlist.id); } catch (e) {}
+}
+
+PLAYLISTS.forEach((p) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.role = "tab"; b.dataset.id = p.id; b.textContent = p.nom;
+  b.addEventListener("click", () => afficher(p));
+  onglets.append(b);
+});
+
+let depart = PLAYLISTS[0];
+const demande = new URLSearchParams(location.search).get("quiz");
+let memo = null;
+try { memo = localStorage.getItem("playlist.onglet"); } catch (e) {}
+depart = PLAYLISTS.find((p) => p.id === (demande || memo)) || depart;
+afficher(depart);
+</script>
+</body>
+</html>
